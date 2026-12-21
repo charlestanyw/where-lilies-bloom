@@ -1,0 +1,3376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#253f39">
+<meta name="description" content="A quiet cottage, a little flower cart and a cat by the path.">
+<meta property="og:title" content="Where Lilies Bloom">
+<meta property="og:description" content="A quiet cottage, a little flower cart and a cat by the path.">
+<title>Where Lilies Bloom</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fff7e6;--forest:#294b3e;--ink:#3e303c;--edge:#c7b296;--rose:#9f3747;color:var(--ink);font:1rem/1.45 system-ui,sans-serif;background:#253f39;accent-color:var(--forest)}
+body{margin:0;overflow:hidden;overscroll-behavior:none}
+[hidden],output:empty,#warning:empty{display:none!important}
+canvas{image-rendering:pixelated}
+#world{inset:0;width:100%;height:100%;position:fixed;touch-action:none;cursor:pointer}
+header,footer,nav,#place,.tools,.row,button,label{display:flex;align-items:center}
+header,footer{position:fixed;left:0;right:0;pointer-events:none;padding:16px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+header{top:0;justify-content:space-between;padding-top:max(14px,env(safe-area-inset-top))}
+footer{bottom:0;flex-direction:column;gap:10px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+button,select,input{font:inherit;color:inherit;min-height:44px;max-width:100%;border:1px solid var(--edge);border-radius:9px;background:var(--paper)}
+button{pointer-events:auto;justify-content:center;cursor:pointer;font-weight:600;min-width:44px;line-height:1.25;padding:10px;gap:7px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a43b50;outline-offset:2px}
+button:hover:enabled{background:#f4e1bf}
+button:active:enabled{transform:translateY(1px)}
+button:disabled{opacity:.65;cursor:default}
+button.primary,button.active,button.primary:hover:enabled,button.active:hover:enabled,#nearby{background:var(--forest);color:var(--paper);border-color:var(--forest)}
+#place,.tools,nav,output,#nearby,dialog{border:1px solid #574039;box-shadow:0 3px 0 #3e303c35,0 5px 16px #20322620;background:var(--paper);border-radius:13px}
+#place{padding:7px 16px 7px 8px;gap:6px}
+#place strong{display:block;font:600 1.13rem/1.15 Georgia,serif;color:var(--forest)}
+#time,small,.sub{display:block;font-size:.875rem;line-height:1.35;color:#745344}
+#time{margin-top:2px;font-variant-numeric:tabular-nums}
+#logo{width:34px}
+nav,.tools{pointer-events:auto;padding:3px}
+nav button,.tools button,#close{background:transparent;border:0;padding:6px}
+nav button{width:clamp(64px,20vw,91px);flex-direction:column;gap:4px;font-size:.94rem;position:relative}
+nav canvas{width:30px}
+.tools canvas{width:24px}
+#nearby{background:var(--paper);border-color:#574039;color:var(--forest);border-radius:24px;padding:7px 18px}
+#nearby:hover{background:#fae7c4}
+output{font-size:.94rem;padding:9px 15px;text-align:center;max-width:440px}
+#warning{position:fixed;top:max(90px,calc(env(safe-area-inset-top) + 72px));left:50%;transform:translateX(-50%);width:min(96%,450px);background:#653442;color:white;font-size:.9rem;border-radius:10px;padding:9px 14px;text-align:center;cursor:pointer}
+dialog{width:min(425px,95vw);max-height:calc(100dvh - 38px - env(safe-area-inset-top) - env(safe-area-inset-bottom));color:inherit;padding:22px;overscroll-behavior:contain}
+dialog::backdrop{background:#18272872}
+#close{position:absolute;right:8px;top:8px}
+h2{margin:0 32px 15px 0;font:600 1.65rem/1.16 Georgia,serif;letter-spacing:-.025em;color:var(--forest);overflow-wrap:anywhere}
+p{margin:12px 0;line-height:1.55}
+.row{flex-wrap:wrap;gap:8px;margin:10px 0}
+.row>*{flex:1;min-width:0}
+#panel>button{margin-top:10px;width:100%}
+label{gap:10px;justify-content:space-between;margin:10px 0}
+input,select{padding:8px;min-width:0}
+input[type=checkbox]{width:23px}
+select{appearance:none;padding-right:32px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1L7 7L13 1' fill='none' stroke='%233e303c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center}
+.ledger{background:#e4ebd3;color:#244638;border-radius:9px;text-align:center;padding:11px;font-weight:650}
+.order,.plot,.swatch{flex-direction:column;gap:4px;font-size:.94rem}
+.active small,.primary small{color:inherit}
+.letter{font:1.18rem/1.55 Georgia,serif;white-space:pre-line}
+.bouquet{display:block;margin:6px auto 12px;width:min(100%,280px);border-radius:10px}
+#panel .map{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.map button{font-size:.95rem;flex-direction:column}
+.map-art{width:100%;background:#9ab47d;border-radius:10px;display:block}
+#panel .notice{padding:10px;border-radius:8px;background:#f1e5cd;font-size:.94rem}
+@media(max-width:520px){
+  dialog:not(.building){margin:auto auto max(12px,env(safe-area-inset-bottom));padding:18px}
+  footer{gap:7px}
+  nav button{font-size:.875rem}
+  nav canvas{width:26px}
+  #place strong{font-size:1rem}
+  #place{padding:6px 10px 6px 5px}
+  #place #logo{width:29px}
+  .tools{padding:1px}
+  .row{gap:5px}
+  .row button{font-size:.89rem;padding:7px 3px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  header{padding-top:max(5px,env(safe-area-inset-top))}
+  footer{padding-bottom:max(6px,env(safe-area-inset-bottom));gap:5px;flex-direction:row;justify-content:center}
+  output{max-width:190px;font-size:.875rem}
+  nav button{width:auto;flex-direction:row;padding:6px 9px;font-size:.875rem}
+  nav canvas{width:21px}
+  #nearby{padding:6px 10px;font-size:.875rem}
+}
+#saveNote{position:fixed;top:max(84px,calc(env(safe-area-inset-top) + 67px));left:50%;transform:translateX(-50%);width:min(94%,380px);padding:11px 14px;font-size:.875rem;font-weight:500;gap:14px;text-align:left}
+#saveNote strong{color:var(--forest)}
+#warning{z-index:1}
+.map button{overflow-wrap:anywhere;min-width:0}
+.progress {white-space:pre-line;line-height:1.7}
+.plot small {font-variant-numeric:tabular-nums}
+#heading:focus{outline:none}
+.story-card {display:block;width:100%;height:auto;max-height:155px;object-fit:cover;border-radius:9px}
+.mail-tag {background:var(--rose);color:var(--paper);padding:3px 8px;border-radius:20px;font-size:.8rem}
+.story-card + .letter {font-size:1.1rem;line-height:1.4}
+@media(max-height:500px){.story-card{max-height:90px;object-fit:contain}}
+#welcome {
+  position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  width:max-content;max-width:min(430px,95vw);background:var(--paper);
+  color:var(--forest);font-size:.94rem;box-shadow:0 3px 0 #3e303c35;
+}
+@media(max-width:900px){
+  #welcome {top:max(84px,calc(env(safe-area-inset-top) + 67px));font-size:.875rem}
+}
+
+</style>
+<style>
+dialog.building {
+  --paper:#fff4da;
+  --ink:#423837;
+  --tea:#355d50;
+  --line:#c8b697;
+  width:min(1140px,98vw);
+  height:min(780px,96dvh);
+  max-width:100vw;
+  max-height:100dvh;
+  padding:16px;
+  box-sizing:border-box;
+  background:var(--paper);
+  color:var(--ink);
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:18px;
+}
+.building #close {display:none}
+.building #panel {
+  display:grid; height:100%; min-height:0; gap:12px;
+  grid-template-columns:minmax(0,1fr) minmax(310px,32%);
+  grid-template-rows:auto minmax(0,1fr) auto;
+}
+.building #panel > h2 {align-self:center; margin:0; font:600 25px Georgia,serif}
+.building #panel > section {min-width:0; min-height:0; margin:0}
+.building :is(button,select) {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  margin:0; width:auto; min-width:44px; min-height:44px; padding:6px 10px;
+  border:1px solid var(--line); border-radius:10px; background:#fff9ea;
+  color:var(--ink); font:600 14px/1.22 system-ui,sans-serif; box-shadow:none;
+  touch-action:manipulation;
+}
+.building :is(button,select):focus-visible,.building #paper:focus-visible {outline:3px solid #da9853;outline-offset:-3px}
+.building button[hidden] {display:none}
+.building button:hover:enabled {background:#f6e6c6}
+.building button:disabled {opacity:.54;cursor:default}
+.building button.active,.building #commit button,.building #handles button {
+  color:#fff9e7; background:var(--tea); border-color:var(--tea);
+}
+.building #history,.building #viewTools,.building #tabs,.building #options,.building .controls,.building .stepper {
+  display:flex; align-items:center; gap:6px;
+}
+.building #history {justify-content:flex-end}
+.building .board {display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px}
+.building .drawing {overflow:hidden;position:relative;min-height:0;background:#334f45;border-radius:12px}
+.building #paper {position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+.building #handles button {position:absolute;transform:translate(-50%,-50%);border:2px solid #fff7d5;white-space:nowrap}
+.building #viewTools {justify-content:center}
+.building .palette {display:flex;flex-direction:column;gap:8px}
+.building #tabs button {flex:1;padding-inline:4px}
+.building #help,.building #advice,.building #options p {font:15px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;margin:0}
+.building .shelf {overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding-right:3px}
+.building #options {flex-wrap:wrap}
+.building #options:not(:empty) {padding-bottom:10px}
+.building .stepper {width:100%}
+.building .stepper span {margin-right:auto}
+.building #brushes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.building #brushes button {padding-inline:4px}
+.building #brushes canvas {flex:none;width:32px}
+.building #colours label {display:flex;align-items:center;justify-content:space-between;margin-block:5px}
+.building #colours select {width:52%}
+.building #colours canvas {display:block;width:100%;max-height:155px;object-fit:contain;margin-block:10px}
+.building .controls {grid-column:1/-1;justify-content:flex-end;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.building #advice {flex:1}
+.building #quote {font-size:15px;white-space:nowrap}
+.building #commit button {padding-inline:20px}
+@media(max-width:820px),(max-height:550px) {
+  dialog.building {
+    width:100vw;height:100dvh;border:none;border-radius:0;
+    padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+  }
+  .building #panel {gap:6px;grid-template-columns:minmax(0,1fr) 280px}
+  .building #panel > h2 {font-size:20px}
+  .building #tabs button {font-size:13px}
+  .building #advice,.building #help,.building #quote {font-size:14px}
+  .building .controls {gap:4px;padding-top:4px}
+  .building #commit button {padding-inline:10px}
+  .building #viewTools {gap:3px}
+  .building #viewTools button {padding-inline:6px}
+  .building .palette {gap:4px}
+}
+@media(max-width:710px) and (orientation:portrait), (max-width:575px) {
+  .building #panel {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto minmax(0,1fr) minmax(135px,27%) auto;
+  }
+  .building #panel .board,.building #panel .palette {grid-column:1/-1}
+  .building #history button {padding-inline:7px}
+  .building #brushes {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .building #brushes button {font-size:13px;gap:2px}
+  .building #brushes canvas {width:24px}
+  .building .controls {display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .building #advice {grid-column:1/-1}
+  .building #locate:not([hidden]) {grid-column:2;grid-row:1}
+  .building .controls:has(#locate:not([hidden])) #advice {grid-column:1}
+  .building #quote {grid-column:1;grid-row:2}
+  .building #commit {grid-column:2;grid-row:2}
+}
+@media(max-height:490px) and (orientation:landscape) {
+  .building #tabs {overflow-x:auto}
+  .building #panel {grid-template-columns:minmax(0,1fr) 264px}
+  .building #help {font-size:13px}
+  .building #viewTools {overflow:auto;justify-content:flex-start}
+}
+.building #tabs,.building #help{flex-shrink:0}
+.building #tabs{min-height:44px}
+.building .shelf{flex:1}
+@media(max-height:490px) and (orientation:landscape){
+  .building .palette{overflow-y:auto}
+  .building .shelf{overflow:visible;flex:none}
+}
+.building #options.sizing {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.building .stepper {gap:2px}
+.building .stepper span {text-align:center;font:600 13px/1.15 system-ui}
+.building #options select {font-size:16px;padding-right:26px}
+.building #help {font-size:14px}
+.building #paper,.building button {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media(max-width:710px) and (orientation:portrait),(max-width:575px){
+  .building #panel {grid-template-rows:auto minmax(0,1fr) clamp(186px,31%,245px) auto}
+  .building #help {font-size:13px;line-height:1.25}
+  .building #quote {font-size:13px}
+  .building #brushes button {overflow-wrap:anywhere}
+}
+@media(max-height:490px) and (orientation:landscape){
+  .building #options.sizing {grid-template-columns:1fr}
+  .building #tabs {position:sticky;top:0;background:var(--paper);z-index:1}
+}
+.building #options select {
+  appearance:none;height:44px;
+  background:#fff9ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1L7 7L13 1' fill='none' stroke='%233e303c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+@media(max-height:600px) and (orientation:portrait){
+  .building .controls {grid-template-columns:minmax(0,1fr) auto}
+  .building #advice {font-size:12px;line-height:1.2;grid-column:1;grid-row:1}
+  .building #quote {font-size:12px;grid-column:1;grid-row:2}
+  .building #commit {grid-row:1/3}
+  .building .controls:has(#locate:not([hidden])) #commit {grid-row:2}
+}
+
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="Walk with the arrow keys or tap a path. Use Map to visit places or find your cat."></canvas>
+<header>
+<div id="place"><canvas id="logo" width="28" height="30"></canvas><div><strong id="locationName">Lily Clearing</strong><span id="time"></span></div></div>
+<div class="tools"><button id="sound" aria-label="Toggle sound"></button><button id="settings" aria-label="Settings"></button></div>
+</header>
+<div id="warning" role="alert" tabindex="0"></div>
+<button id="saveNote" hidden>Your garden lives in this browser. Back it up in Settings. <strong>OK</strong></button>
+<button id="welcome" hidden></button>
+<footer>
+<output aria-live="polite"></output>
+<button id="nearby" hidden></button>
+<nav aria-label="Explore"></nav>
+</footer>
+<dialog aria-labelledby="heading"><div id="panel"></div><button id="close" aria-label="Close"></button></dialog>
+<noscript>This garden needs JavaScript to grow.</noscript>
+<script>
+'use strict'
+// Rates use half coins per hour to preserve partial earnings exactly.
+const unit = 7200000
+const tiers = ['Flower cart','Market stall','Bloom boutique']
+const upgrades = [120,480]
+const orders = [
+  ['Ruby posy',[2,0,0],12],['Blush posy',[0,2,0],12],
+  ['Wedding posy',[0,0,2],12],['Lake bouquet',[1,1,1],24]
+]
+const extras = ['Bookshelf','Sofa','Hearth','Bouquet','Vanity','Piano']
+const roomNames = ['Cottage','Bedroom','Kitchen','Studio','Library','Sunroom','Lounge','Parlour','Workshop']
+const emptyRoom = (kind=0,items=Array(6).fill(null)) => ({kind,items,wall:0,floor:0,rug:0})
+const roomPrice = 90
+const entry = 7
+const paintNames = {
+  roof:['Cherry','Moss','Slate','Plum'],
+  siding:['Honey','Cream','Sage','Rose'],
+  door:['Teal','Berry','Oak','Lilac'],
+  wall:['Wine','Forest','Ocean','Clay'],
+  floor:['Oak','Walnut','Ash','Birch'],
+  rug:['Rose','Sage','Blue','None']
+}
+function newLife(items,now){
+  const rooms=Array(9).fill(null)
+  rooms[entry]=emptyRoom(0,items)
+  return {coins:60,earned:0,credit:0,settled:now,tier:0,rooms,current:entry,
+    exterior:{roof:0,siding:0,door:0},owned:extras.map(()=>false)}
+}
+function neighbors(i){
+  return [i-3,i%3===2?-1:i+1,i+3,i%3===0?-1:i-1].map(j=>j<0||j>8?-1:j)
+}
+function connected(rooms){
+  if(!rooms[entry])return false
+  const seen=new Set([entry])
+  for(const id of seen)for(const j of neighbors(id))if(rooms[j])seen.add(j)
+  return rooms.every((v,i)=>v===null||seen.has(i))
+}
+function validLife(s,count,list){
+  const style=v=>count(v)&&v<4
+  const room=v=>v===null||v&&count(v.kind)&&v.kind<roomNames.length&&
+    [v.wall,v.floor,v.rug].every(style)&&list(v.items,6,i=>i===null||
+      count(i)&&(i<5||s.owned[i-5]===true))&&
+    new Set(v.items.filter(i=>i!==null)).size===v.items.filter(i=>i!==null).length
+  return count(s.coins)&&count(s.earned)&&count(s.credit)&&s.credit<(s.version===4?unit:300000)&&
+    Number.isSafeInteger(s.settled)&&s.settled>=0&&s.settled<9e15&&count(s.tier)&&s.tier<3&&
+    !!s.exterior&&[s.exterior.roof,s.exterior.siding,s.exterior.door].every(style)&&
+    list(s.owned,extras.length,b=>typeof b==='boolean')&&list(s.rooms,9,room)&&
+    connected(s.rooms)&&count(s.current)&&!!s.rooms[s.current]
+}
+const milestones=[75,300,900]
+function rate(s,now){
+  const end=Math.max(now,s.settled)
+  const blooming=s.garden.filter(p=>p&&end>=p.time+30000-p.boost).length
+  return (1+2*blooming)*(2+s.tier)/2
+}
+function earn(s,n){
+  if(!Number.isSafeInteger(n)||n<0||s.earned+n>=1e12||s.coins+n>=1e12)
+    throw new RangeError('Unsupported balance')
+  s.coins+=n
+  s.earned+=n
+  if(s.version===4)s.discoveries=milestones.map(t=>s.earned>=t)
+}
+// V3 is settled only on a migration copy. Convert its remainder after this call.
+function settle(s,now){
+  if(!Number.isSafeInteger(now)||now<0||now>=9e15)throw new RangeError('Unsupported clock')
+  if(now<=s.settled)return 0
+  const old=s.version===3
+  const denominator=old?300000n:7200000n
+  let ticks=BigInt(now-s.settled)
+  for(const p of s.garden)if(p){
+    const since=Math.max(s.settled,p.time+30000-p.boost)
+    ticks+=(old?5n:2n)*BigInt(Math.max(0,now-since))
+  }
+  const total=BigInt(s.credit)+ticks*BigInt(s.tier+(old?1:2))
+  const earned=Number(total/denominator)
+  earn(s,earned)
+  s.credit=Number(total%denominator)
+  s.settled=now
+  return earned
+}
+function sell(s,recipe,paper=0){
+  if(!Number.isInteger(recipe)||!orders[recipe]||![0,1,2].includes(paper))return false
+  const [,need,price]=orders[recipe]
+  if(need.some((n,i)=>s.flowers[i]<n))return false
+  earn(s,price)
+  s.flowers=s.flowers.map((n,i)=>n-need[i])
+  s.pressed[recipe]=true
+  s.lastWrap={recipe,paper}
+  if(s.thankYou==='absent')s.thankYou='unread'
+  return true
+}
+function upgrade(s,now){
+  const cost=upgrades[s.tier]
+  if(!cost)return false
+  const next={...s}
+  settle(next,now)
+  if(next.coins<cost)return false
+  next.coins-=cost
+  next.tier++
+  Object.assign(s,next)
+  return true
+}
+function unlock(s,i){
+  if(!Number.isInteger(i)||s.owned[i]!==false||s.coins<30)return false
+  s.owned[i]=true
+  s.coins-=30
+  return true
+}
+function buildRoom(s,id,kind){
+  if(!Number.isInteger(id)||s.rooms[id]!==null||s.coins<roomPrice||
+    !Number.isInteger(kind)||!roomNames[kind]||!neighbors(id).some(i=>s.rooms[i]))return false
+  s.coins-=roomPrice
+  s.rooms[id]=emptyRoom(kind)
+  return true
+}
+function removeRoom(s,id){
+  if(id===entry||!Number.isInteger(id)||!s.rooms[id])return false
+  const rooms=s.rooms.slice()
+  rooms[id]=null
+  if(!connected(rooms))return false
+  s.rooms=rooms
+  if(s.current===id)s.current=entry
+  s.coins+=roomPrice
+  return true
+}
+function swapRooms(s,from,to){
+  if(!Number.isInteger(from)||!Number.isInteger(to)||!s.rooms[from]||
+     to<0||to>=9||from===to)return false
+  const rooms=s.rooms.slice()
+  rooms[from]=s.rooms[to]
+  rooms[to]=s.rooms[from]
+  if(!connected(rooms))return false
+  s.rooms=rooms
+  if(s.current===from)s.current=to
+  else if(s.current===to)s.current=from
+  return true
+}
+if(typeof module!=='undefined')module.exports={unit,earn,milestones,extras,newLife,validLife,settle,rate,upgrade,sell,unlock,buildRoom,removeRoom,neighbors,swapRooms}
+
+</script>
+<script>
+'use strict'
+// Each edge is stored once. Horizontal edges come first, then vertical edges.
+const Layout = (()=>{
+  const w=18,h=15,n=w*h,vertical=w*(h+1),limit=vertical+(w+1)*h
+  const index=(x,y)=>x<0||x>=w||y<0||y>=h?-1:y*w+x
+  const blank=()=>({
+    floor:Array(n).fill(0),items:Array(n).fill(-1),edges:Array(limit).fill(0),
+    yard:Array(n).fill(0),rugs:Array(n).fill(0),trim:0
+  })
+  const edge=(i,d)=>{
+    const x=i%w,y=Math.floor(i/w)
+    return [i,vertical+y*(w+1)+x+1,i+w,vertical+y*(w+1)+x][d]
+  }
+  function ends(e){
+    const v=e>=vertical,k=v?e-vertical:e,stride=v?w+1:w
+    const x=k%stride,y=Math.floor(k/stride)
+    return v?[index(x-1,y),index(x,y)]:[index(x,y-1),index(x,y)]
+  }
+  function sides(i){
+    return [0,1,2,3].map(d=>{
+      const e=edge(i,d),[a,b]=ends(e)
+      return [e,i===a?b:a]
+    })
+  }
+  const outside=(p,e)=>ends(e).filter(i=>p.floor[i]).length===1
+  const area=p=>p.floor.filter(Boolean).length
+  const value=p=>3*Math.max(0,area(p)-30)
+  const point=i=>[126+i%w*36,154+Math.floor(i/w)*36]
+  const tile=(x,y)=>index(Math.floor((x-108)/36),Math.floor((y-136)/36))
+  const passable=(p,i)=>!!p.floor[i]&&p.items[i]===-1
+  const open=(p,e)=>p.edges[e]===0||p.edges[e]===3
+  function entrance(p){
+    const e=p.edges.findIndex((v,j)=>v===3&&outside(p,j)&&ends(j).some(i=>p.floor[i]&&p.floor[i]!==5))
+    return e<0?-1:ends(e).find(i=>p.floor[i])
+  }
+  function blocked(p,x,y){
+    const i=tile(x,y)
+    if(!passable(p,i))return true
+    const [a,b]=point(i)
+    if(Math.abs(x-a)<=14&&Math.abs(y-b)<=14)return false
+    return sides(i).some(([e,j],d)=>[b-y,x-a,y-b,a-x][d]>14&&(!passable(p,j)||!open(p,e)))
+  }
+  function structured(p){
+    const list=(a,len,lo,hi)=>Array.isArray(a)&&a.length===len&&a.every(v=>Number.isInteger(v)&&v>=lo&&v<=hi)
+    return !!(p&&list(p.floor,n,0,5)&&list(p.edges,limit,0,3)&&list(p.items,n,-1,10)&&
+       list(p.rugs,n,0,3)&&list(p.yard,n,0,8)&&list([p.trim],1,0,3))
+  }
+  function check(p,owned,target={}){
+    if(!structured(p))return 'Invalid design'
+    for(let i=0;i<n;i++){
+      target.cell=i
+      if(!p.floor[i]&&(p.items[i]>=0||p.rugs[i]))return 'Place furnishings on a floor.'
+      if(p.items[i]>=5&&!owned[p.items[i]-5])return 'Unlock the furniture first.'
+      if(reserved(i)&&p.yard[i])return 'Keep the lily beds clear.'
+    }
+    for(let e=0;e<limit;e++)if(p.edges[e]){
+      target.edge=e
+      const [a,b]=ends(e)
+      if(!p.floor[a]&&!p.floor[b])return 'Draw walls along a floor.'
+      if(p.edges[e]===3&&[a,b].some(i=>p.floor[i]&&!passable(p,i)))return 'Move furniture away from doors.'
+    }
+    delete target.edge
+    target.cell=p.floor.findIndex(f=>f>0&&f!==5)
+    const start=entrance(p)
+    if(start<0)return 'Add a door to an outside wall on indoor flooring.'
+    const seen=new Set([start])
+    for(const i of seen)for(const [e,j] of sides(i))if(open(p,e)&&passable(p,j))seen.add(j)
+    for(let i=0;i<n;i++)if(passable(p,i)&&!seen.has(i)){
+      target.cell=i
+      for(const j of seen)for(const [e,k] of sides(j)){
+        if(passable(p,k)&&!seen.has(k)){
+          target.edge=e
+          return 'Add a connecting door at the striped wall.'
+        }
+      }
+      return 'Add a connecting door or clear a path to this tile.'
+    }
+    delete target.cell
+    return ''
+  }
+  function reserved(i){
+    const x=i%w,y=Math.floor(i/w)
+    return x>=5&&x<=11&&y>=4&&y<=8
+  }
+  function rectangle(a,b){
+    const result=[]
+    for(let y=Math.floor(Math.min(a,b)/w);y<=Math.floor(Math.max(a,b)/w);y++)
+      for(let x=Math.min(a%w,b%w);x<=Math.max(a%w,b%w);x++)result.push(index(x,y))
+    return result
+  }
+  function extend(p,cells,finish,room){
+    if(!cells.length||cells.some(i=>p.floor[i]===undefined))return
+    const group=new Set(cells),first=!p.floor.some(Boolean)
+    const shared=[]
+    for(const i of cells){
+      if(!p.floor[i])for(const [e,j] of sides(i)){
+        if(group.has(j)||!p.floor[j])continue
+        if(!room)p.edges[e]=0
+        if(room&&p.edges[e]!==3)p.edges[e]=1
+        if(room&&p.items[j]===-1)shared.push(e)
+      }
+      if(!p.floor[i])p.floor[i]=finish
+    }
+    if(first&&finish!==5){
+      p.edges[edge(cells.at(-1),2)]=3
+      p.edges[edge(cells[0],0)]=2
+    }
+    if(shared.length&&!shared.some(e=>p.edges[e]===3))p.edges[shared[Math.floor(shared.length/2)]]=3
+  }
+  function clear(p,i){
+    p.floor[i]=0;p.items[i]=-1;p.rugs[i]=0
+    for(const [e,j] of sides(i))if(!p.floor[j])p.edges[e]=0
+  }
+  function migrate(rooms){
+    const p=blank()
+    rooms.forEach((room,k)=>{
+      if(!room)return
+      const at=(x,y)=>index(k%3*6+x,Math.floor(k/3)*5+y)
+      for(let y=0;y<5;y++)for(let x=0;x<6;x++){
+        const i=at(x,y)
+        p.floor[i]=room.floor+1
+        if(y===2&&x>0&&x<5)p.rugs[i]=(room.rug+1)%4
+        if(y===0)p.edges[edge(i,0)]=k>=3&&rooms[k-3]?(x===3?3:1):x===1||x===4?2:1
+        if(x===0&&k%3&&rooms[k-1])p.edges[edge(i,3)]=y===2?3:1
+      }
+      room.items.forEach((v,i)=>{if(v!==null)p.items[at(i%3*2,i<3?1:3)]=v})
+    })
+    p.trim=rooms[7].wall
+    p.edges[edge(index(9,14),2)]=3
+    return p
+  }
+  function quoteDesign(saved,draft,owned=saved.owned){
+    const p=draft.design||draft
+    const purchased=owned.map((v,i)=>v||p.items.includes(i+5))
+    const floorDelta=value(p)-value(saved.design||saved)
+    const unlockCost=purchased.filter((v,i)=>v&&!owned[i]).length*30
+    const target={}
+    const message=check(p,purchased,target)
+    return {floorDelta,unlockCost,total:floorDelta+unlockCost,owned:purchased,
+      errors:message?[{message,...target}]:[],baseDesignRevision:saved.designRevision??0}
+  }
+  function bounds(cells){
+    const xs=cells.map(i=>i%w),ys=cells.map(i=>Math.floor(i/w))
+    return {x:Math.min(...xs),y:Math.min(...ys),right:Math.max(...xs),bottom:Math.max(...ys)}
+  }
+  function roomAt(p,i){
+    if(!p.floor[i])return []
+    const seen=new Set([i])
+    for(const j of seen)for(const [e,k] of sides(j))if(p.floor[k]&&!p.edges[e]&&(p.floor[k]===5)===(p.floor[j]===5))seen.add(k)
+    return [...seen]
+  }
+  function propose(p,width=4,depth=3,side=-1){
+    if(width<1||depth<1||width>w||depth>h)return
+    let best,score=-Infinity
+    const fresh=!area(p)
+    for(let y=0;y<=h-depth;y++)for(let x=0;x<=w-width;x++){
+      const a=index(x,y),b=index(x+width-1,y+depth-1)
+      const cells=rectangle(a,b)
+      if(cells.some(i=>p.floor[i]))continue
+      for(let d=0;d<4;d++){
+        if(side!==-1&&side!==d)continue
+        const join=(d+2)%4
+        let contacts=0
+        for(const i of cells){
+          const [l,r]=ends(edge(i,join)),j=i===l?r:l
+          if(passable(p,j))contacts++
+        }
+        if(!fresh&&!contacts)continue
+        const rank=contacts*100-Math.abs(x+width/2-w/2)-Math.abs(y+depth/2-h/2)
+        if(rank>score){score=rank;best={x,y,right:x+width-1,bottom:y+depth-1,side:d}}
+      }
+    }
+    return best
+  }
+  function add(p,rect,finish=1){
+    const {x,y,right,bottom,side}=rect
+    const cells=rectangle(index(x,y),index(right,bottom))
+    if(cells.some(i=>p.floor[i]!==0))return false
+    extend(p,cells,finish,true)
+    if(finish!==5){
+      const edges=cells.map(i=>edge(i,side)).filter(e=>outside(p,e)&&!p.edges[e])
+      if(edges.length)p.edges[edges[Math.floor(edges.length/2)]]=2
+    }
+    return true
+  }
+  return {structured,quoteDesign,bounds,roomAt,propose,add,w,h,n,vertical,index,blank,edge,ends,sides,outside,area,value,point,tile,passable,open,
+    entrance,blocked,check,reserved,rectangle,extend,clear,migrate}
+})()
+if(typeof module!=='undefined')module.exports=Layout
+
+</script>
+<script>
+'use strict'
+const life=typeof module==='undefined'?null:require('./florist.js')
+const grid=typeof module==='undefined'?Layout:require('./layout.js')
+const colors = ['Crimson', 'Blush', 'Ivory']
+const coats = ['Ginger','Snow','Midnight']
+const furniture = ['Bed','Lamp','Table','Fern','Cat bed',...(life?life.extras:extras)]
+const plots = Array.from({length:6},(_,i)=>[202+i%3*27,312+Math.floor(i/3)*22])
+const slots = Array.from({length:6},(_,i)=>[216+i%3*64,143+Math.floor(i/3)*72])
+const start = (now=Date.now()) => versionFour(modernize({
+  version:2, revision:0, x:280,y:190, inside:false,
+  name:'',coat:0,bond:0,follow:false,
+  seeds:[4,4,4],flowers:[0,0,0],garden:plots.map(()=>null),
+  ...(life||{newLife}).newLife([0,1,3,2,null,4],now),read:[false,false],
+  light:'Auto', quiet:true,volume:35,reduce:false, moved:false
+}),false)
+function modernize(s){
+  s.design=grid.migrate(s.rooms)
+  s.version=3
+  if(s.inside)[s.x,s.y]=grid.point(grid.entrance(s.design))
+  else {s.x=445;s.y=322}
+  return s
+}
+function blocked(x,y,inside,design){
+  if(design){
+    if(inside)return grid.blocked(design,x,y)
+    return x<78||x>842||y<82||y>550||
+      ((x-220)/113)**2+((y-130)/84)**2<1||
+      (x>569&&x<702&&y>120&&y<237)||
+      (x>179&&x<279&&y>275&&y<296)||
+      (Math.abs(x-742)<10&&Math.abs(y-292)<9)||
+      (Math.abs(x-540)<29&&y>443&&y<475)
+  }
+  if(inside) return x<185||x>375||y<122||y>248||
+    slots.some(([a,b])=>Math.abs(x-a)<21&&y>b-24&&y<b+6)
+  return x<69||x>491||y<60||y>320||
+    ((x-134)/113)**2+((y-63)/84)**2<1||
+    (x>309&&x<442&&y<167)||
+    (x>99&&x<199&&y>165&&y<186)||
+    (Math.abs(x-451)<10&&Math.abs(y-192)<9)
+}
+const rules=life||{settle,upgrade,sell,earn,milestones}
+// Story progress is a versioned extension of the existing local world.
+// Unlocks are derived, so an old save or a long absence cannot skip a request.
+const postcardCount=9
+function newStories(){
+  return {version:1,picnic:null,market:null,completed:0,latest:null,lantern:0,seen:[],album:[]}
+}
+function commission(n){
+  const recipe=n%3
+  return {id:['garden','shop','home'][recipe]+'.'+n,recipe,bonus:12}
+}
+function storyOrders(s){
+  const result=[]
+  if(s.pressed.every(Boolean)&&!s.stories.picnic)result.push({id:'picnic',recipe:null,bonus:0})
+  if(s.discoveries[1]&&!s.stories.market)result.push({id:'market',recipe:null,bonus:0})
+  if(s.discoveries[2])result.push(commission(s.stories.completed))
+  return result.map(order=>({...order,seen:s.stories.seen.includes(order.id)}))
+}
+function validStories(s,count){
+  const t=s.stories
+  const reply=(r,id)=>!!r&&r.id===id&&typeof r.read==='boolean'&&
+    Number.isInteger(r.recipe)&&s.pressed[r.recipe]===true&&[0,1,2].includes(r.paper)
+  if(!t||t.version!==1||!count(t.completed)||![0,1,2].includes(t.lantern))return false
+  if(t.picnic!==null&&(!s.pressed.every(Boolean)||!reply(t.picnic,'picnic')))return false
+  if(t.market===null?t.lantern!==0:(!s.discoveries[1]||!reply(t.market,'market')))return false
+  if(!Array.isArray(t.seen)||t.seen.length>3||new Set(t.seen).size!==t.seen.length)return false
+  const available=storyOrders(s)
+  if(t.seen.some(id=>!available.some(order=>order.id===id)))return false
+  if(!Array.isArray(t.album)||t.album.length!==Math.min(t.completed,postcardCount)||
+     !t.album.every((paper,i)=>[0,1,2].includes(paper)&&s.pressed[i%3]))return false
+  if(!t.completed)return t.latest===null
+  if(t.completed<=postcardCount&&t.album.at(-1)!==t.latest?.paper)return false
+  const previous=commission(t.completed-1)
+  return s.discoveries[2]&&reply(t.latest,previous.id)&&t.latest.recipe===previous.recipe
+}
+function deliverStory(s,{id,recipe,paper}){
+  const request=storyOrders(s).find(order=>order.id===id)
+  if(!request||!Number.isInteger(paper)||(request.recipe!==null&&recipe!==request.recipe))return false
+  if(!rules.sell(s,recipe,paper))return false
+  s.stories.seen=s.stories.seen.filter(value=>value!==id)
+  const reply={id,recipe,paper,read:false}
+  if(id==='picnic'||id==='market')s.stories[id]=reply
+  else{
+    // Keep the original wrapping for each postcard, plus the latest reply.
+    // The sequence number stays unique even after all cards have been found.
+    if(s.stories.completed<postcardCount)s.stories.album.push(paper)
+    rules.earn(s,request.bonus)
+    s.stories.latest=reply
+    s.stories.completed++
+  }
+  return true
+}
+function versionFour(s,legacyLetters){
+  return Object.assign(s,{
+    version:4,stories:newStories(),designRevision:0,readyAt:Array(6).fill(0),
+    discoveries:rules.milestones.map(t=>s.earned>=t),pressed:Array(4).fill(false),
+    legacyLetters,thankYou:'absent',lastWrap:null,collar:false,noticeSeen:false,lastCommand:null
+  })
+}
+function validFour(s,count,list){
+  const flags=v=>typeof v==='boolean'
+  const wrap=s.lastWrap
+  return validStories(s,count)&&count(s.designRevision)&&list(s.readyAt,6,n=>Number.isSafeInteger(n)&&n>=0&&n<9e15)&&
+    list(s.pressed,4,flags)&&list(s.discoveries,3,flags)&&
+    s.discoveries.every((v,i)=>v===(s.earned>=rules.milestones[i]))&&
+    ['absent','unread','read'].includes(s.thankYou)&&
+    (wrap===null?!s.pressed.some(Boolean)&&s.thankYou==='absent':
+      !!wrap&&count(wrap.recipe)&&s.pressed[wrap.recipe]===true&&count(wrap.paper)&&wrap.paper<3&&s.thankYou!=='absent')&&
+    [s.collar,s.noticeSeen,s.legacyLetters].every(flags)&&
+    (s.lastCommand===null||typeof s.lastCommand==='string'&&s.lastCommand.length<=128)
+}
+function valid(s){
+  try{return !!validateRecord(s)}catch{return false}
+}
+function validateRecord(s){
+  const count=n=>Number.isSafeInteger(n)&&n>=0&&n<1e12
+  const list=(a,n,f)=>Array.isArray(a)&&a.length===n&&a.every(f)
+  return !!s&&[1,2,3,4].includes(s.version)&&count(s.revision)&&count(s.bond)&&
+    ['inside','quiet','reduce','follow','moved'].every(k=>typeof s[k]==='boolean')&&
+    [s.x,s.y].every(Number.isFinite)&&
+    typeof s.name==='string'&&s.name.length<=22&&count(s.coat)&&s.coat<3&&
+    list(s.seeds,3,count)&&list(s.flowers,3,count)&&list(s.read,2,b=>typeof b==='boolean')&&
+    list(s.garden,6,p=>p===null||p&&count(p.kind)&&p.kind<3&&Number.isSafeInteger(p.time)&&p.time>=0&&p.time<9e15&&count(p.boost)&&p.boost<=30000)&&
+    (s.version>=2?(life||{validLife}).validLife(s,count,list):
+    list(s.room,6,i=>i===null||count(i)&&i<5)&&
+    new Set(s.room.filter(i=>i!==null)).size===s.room.filter(i=>i!==null).length)&&
+    (s.version<3||!grid.check(s.design,s.owned))&&
+    (s.version!==4||validFour(s,count,list))&&
+    !blocked(s.x,s.y,s.inside,s.version>=3?s.design:null)&&
+    ['Auto','Day','Dusk','Night'].includes(s.light)&&count(s.volume)&&s.volume<=100
+}
+function stage(p,now){
+  return Math.min(3,Math.floor((Math.max(0,now-p.time)+p.boost)/10000))
+}
+function plant(s,i,kind,now){
+  if(!Number.isInteger(i)||s.garden[i]!==null||!Number.isInteger(kind)||!(s.seeds[kind]>0))return false
+  if(s.version===4)rules.settle(s,now)
+  s.garden[i]={kind,time:Math.max(now,s.settled||0),boost:0}
+  s.seeds[kind]--
+  return true
+}
+function plantTrio(s,now){
+  const empty=plots.map((_,i)=>i).filter(i=>!s.garden[i])
+  if(empty.length<3||s.seeds.some(n=>n<1))return false
+  for(let k=0;k<3;k++)plant(s,empty[k],k,now)
+  return true
+}
+function water(s,i,now){
+  const p=s.garden[i]
+  if(!Number.isInteger(i)||!p||p.boost||stage(p,Math.max(now,s.settled))===3)return false
+  rules.settle(s,now)
+  p.boost=10000
+  return true
+}
+function canCut(s,i,now){
+  const t=Math.max(now,s.settled)
+  return Number.isInteger(i)&&!!s.garden[i]&&stage(s.garden[i],t)===3&&s.readyAt[i]<=t
+}
+function cut(s,i,now){
+  if(!canCut(s,i,now)||s.flowers[s.garden[i].kind]>=1e12-1)return false
+  if(Math.max(now,s.settled)+1800000>=9e15)throw new RangeError('Unsupported clock')
+  rules.settle(s,now)
+  s.flowers[s.garden[i].kind]++
+  s.readyAt[i]=s.settled+1800000
+  return true
+}
+function harvest(s,i,now){return cut(s,i,now)}
+function lift(s,i,now){
+  const p=s.garden[i]
+  if(!Number.isInteger(i)||!p||s.seeds[p.kind]>=1e12-1)return false
+  rules.settle(s,now)
+  s.seeds[p.kind]++
+  s.garden[i]=null
+  return true
+}
+function care(s,action){
+  if(!s.name||!['pet','feed','play'].includes(action)||s.bond>=1e12-1)return false
+  s.bond++
+  return true
+}
+function project(s,now){
+  const next=JSON.parse(JSON.stringify(s))
+  rules.settle(next,now)
+  return next
+}
+// A successful draft carries the input revision until persist confirms its write.
+function transact(s,cmd,now){
+  const reject=code=>({ok:false,code,state:s})
+  if(!cmd||typeof cmd.id!=='string'||!cmd.id||cmd.id.length>128)return reject('invalid')
+  if(cmd.expectedRevision!==s.revision||cmd.id===s.lastCommand)return reject('stale')
+  const p=cmd.payload||{}
+  try{
+    const next=project(s,now)
+    let accepted=true
+    switch(cmd.type){
+      case 'PLANT': accepted=plant(next,p.i,p.kind,now);break
+      case 'PLANT_TRIO': accepted=plantTrio(next,now);break
+      case 'CUT_ALL': {
+        const ready=plots.map((_,i)=>i).filter(i=>canCut(next,i,now))
+        accepted=ready.length>0&&ready.every(i=>cut(next,i,now))
+        break
+      }
+      case 'CUT': accepted=cut(next,p.i,now);break
+      case 'WATER': accepted=water(next,p.i,now);break
+      case 'LIFT': accepted=lift(next,p.i,now);break
+      case 'WRAP': accepted=rules.sell(next,p.recipe,p.paper);break
+      case 'SEE_REQUEST':
+        if(!storyOrders(next).some(order=>order.id===p.id&&!order.seen))return reject('invalid')
+        next.stories.seen.push(p.id)
+        break
+      case 'DELIVER': accepted=deliverStory(next,p);break
+      case 'READ_STORY': {
+        const {picnic,market,latest}=next.stories
+        const reply=[picnic,market,latest].find(r=>r&&r.id===p.id)
+        if(!reply||reply.read)return reject('invalid')
+        reply.read=true
+        break
+      }
+      case 'LANTERN':
+        if(!next.stories.market||![0,1,2].includes(p.finish))return reject('invalid')
+        next.stories.lantern=p.finish
+        break
+      case 'UPGRADE': accepted=rules.upgrade(next,now);break
+      case 'CARE': accepted=care(next,p.action);break
+      case 'ADOPT':
+      case 'RENAME':
+        if((cmd.type==='ADOPT')===!!s.name||typeof p.name!=='string'||!p.name.trim())return reject('invalid')
+        next.name=p.name.trim()
+        if(cmd.type==='ADOPT')next.coat=p.coat
+        break
+      case 'FOLLOW': if(!next.name)return reject('invalid');next.follow=p.follow;break
+      case 'READ':
+        if(p.i===2&&next.thankYou==='unread')next.thankYou='read'
+        else if([0,1].includes(p.i)&&!next.read[p.i])next.read[p.i]=true
+        else return reject('invalid')
+        break
+      case 'SETTINGS':
+        for(const k of Object.keys(p)){
+          if(!['quiet','volume','light','reduce','noticeSeen','collar'].includes(k)||k==='collar'&&p[k]&&s.bond<3)return reject('invalid')
+          next[k]=p[k]
+        }
+        break
+      default:return reject('unknown')
+    }
+    next.lastCommand=cmd.id
+    if(!accepted||!valid(next))return reject('invalid')
+    const events=[]
+    next.garden.forEach((p,i)=>{
+      if(p&&stage(p,next.settled)===3&&s.garden[i]&&stage(s.garden[i],s.settled)<3)
+        events.push('bloom.'+i)
+    })
+    next.discoveries.forEach((v,i)=>{if(v&&!s.discoveries[i])events.push('discovery.'+i)})
+    next.pressed.forEach((v,i)=>{if(v&&!s.pressed[i])events.push('pressed.'+i)})
+    if(next.thankYou!==s.thankYou)events.push('letter.'+next.thankYou)
+    if(next.bond!==s.bond&&[3,9,18].includes(next.bond))events.push('bond.'+next.bond)
+    return {ok:true,state:next,events}
+  }catch{return reject('unsupported')}
+}
+function place(s,item,slot){
+  if(!Number.isInteger(item)||!furniture[item]||slot!==null&&(!Number.isInteger(slot)||s.rooms[s.current].items[slot]!==null))return false
+  if(item>=5&&!s.owned[item-5])return false
+  const room=s.rooms[s.current]
+  room.items=room.items.map(v=>v===item?null:v)
+  if(slot!==null)s.rooms[s.current].items[slot]=item
+  return true
+}
+
+const key='lilies.v4'
+const legacyKey='lilies.v1'
+class SaveError extends Error{
+  constructor(code,message){super(message);this.name='SaveError';this.code=code}
+}
+function classify(raw,now=Date.now()){
+  if(raw===null)return {status:'absent'}
+  if(typeof raw!=='string'||raw.length>50000)return {status:'unsupported',raw}
+  let s
+  try{s=JSON.parse(raw)}catch{return {status:'corrupt',raw}}
+  if(s?.version>4||s?.version===4&&s.stories?.version>1)return {status:'newer',raw}
+  const addStories=s?.version===4&&!Object.hasOwn(s,'stories')
+  if(addStories)s.stories=newStories()
+  if(!valid(s)){
+    if(s?.version===3&&grid.structured(s.design)&&grid.check(s.design,s.owned||[])){
+      // Retain the exact geometry for an explicit repair preview.
+      const safe={...s,design:start(now).design,inside:false,x:445,y:322}
+      if(valid(safe))return {status:'repair',raw,repair:s}
+    }
+    return {status:'corrupt',raw}
+  }
+  if(s.version===4)return {status:addStories?'migratable':'valid',raw,state:s}
+  try{
+    if(s.version===1){
+      Object.assign(s,(life||{newLife}).newLife(s.room,now),{version:2})
+      delete s.room
+      if(!valid(s))throw new Error()
+    }
+    if(s.version===2)modernize(s)
+    if(!valid(s))throw new Error()
+    rules.settle(s,now)
+    s.credit*=24
+    versionFour(s,true)
+    if(!valid(s))throw new Error()
+    return {status:'migratable',raw,state:s}
+  }catch{return {status:'unsupported',raw}}
+}
+function decode(raw,now=Date.now()){return classify(raw,now).state}
+// This adapter is synchronous. The browser controller must serialize writers
+// across tabs. A revision check alone does not provide mutual exclusion.
+function load(storage,now=Date.now()){
+  try{
+    const current=storage.getItem(key)
+    const old=current===null?storage.getItem(legacyKey):null
+    const previous=storage.getItem(key+'.backup')
+    const snapshot=storage.getItem(key+'.original')
+    const imported=storage.getItem(key+'.beforeImport')
+    const raw=current??(previous===null&&snapshot===null&&imported===null?old:null)
+    const result=classify(raw,now)
+    if(result.status==='valid'||result.status==='migratable')return result
+    const candidates=[previous,imported,snapshot,storage.getItem(legacyKey+'.backup')].filter(raw=>raw!==null)
+    const backupRaw=candidates.find(raw=>decode(raw,now))??candidates[0]??null
+    if(result.status==='absent'){
+      if(backupRaw===null)return {status:'absent',state:start(now)}
+      result.status='corrupt'
+    }
+    return {...result,backupRaw,backup:decode(backupRaw,now)}
+  }catch{return {status:'inaccessible'}}
+}
+function restore(storage,now=Date.now()){
+  const result=load(storage,now)
+  if(!result.state)throw new SaveError(result.status,'Cannot open save: '+result.status)
+  return result.state
+}
+function writeChecked(storage,k,raw){
+  try{storage.setItem(k,raw)}
+  catch(e){
+    if(storage.getItem(k)!==raw)throw new SaveError(e.name==='QuotaExceededError'?'quota':'inaccessible','Save write failed')
+  }
+  if(storage.getItem(k)!==raw)throw new SaveError('uncertain','Cannot confirm save')
+}
+function commitWorld(storage,s,expected,replacing){
+  if(s.version!==4||!valid(s))throw new SaveError('invalid','Invalid world')
+  const source=load(storage)
+  if(!source.state&&!(replacing&&expected===null&&['corrupt','repair'].includes(source.status)))
+    throw new SaveError(source.status,'Save requires recovery')
+  const revision=source.state?.revision??null
+  if(expected!==revision)throw new SaveError('stale','Changed in another tab')
+  const next={...s,revision:(revision??0)+1}
+  const raw=JSON.stringify(next)
+  if(raw.length>50000||classify(raw).status!=='valid')throw new SaveError('unsupported','Unsupported save range')
+  if((source.status==='migratable'||source.status==='repair')&&storage.getItem(key+'.original')===null)
+    writeChecked(storage,key+'.original',source.raw)
+  if(source.raw!==undefined){
+    const checkpoint=source.state?'.backup':'.damaged'
+    writeChecked(storage,key+checkpoint,source.raw)
+    if(replacing&&source.state)writeChecked(storage,key+'.beforeImport',source.raw)
+  }
+  // Check again after checkpoint writes. The controller still owns the browser lock.
+  const latest=storage.getItem(key)
+  if( (latest!==null&&latest!==source.raw)||
+      (latest===null&&source.raw!==undefined&&storage.getItem(legacyKey)!==source.raw))
+    throw new SaveError('stale','Changed while saving')
+  writeChecked(storage,key,raw)
+  s.revision=next.revision
+  return s
+}
+function persist(storage,s){
+  try{return commitWorld(storage,s,s.revision,false)}
+  catch(e){if(e instanceof SaveError)throw e;throw new SaveError('inaccessible','Storage unavailable')}
+}
+function replaceSave(storage,s,expectedRevision){
+  try{return commitWorld(storage,s,expectedRevision,true)}
+  catch(e){if(e instanceof SaveError)throw e;throw new SaveError('inaccessible','Storage unavailable')}
+}
+if(typeof module!=='undefined')module.exports={
+  start,blocked,valid,stage,plant,plantTrio,water,canCut,cut,harvest,lift,care,place,
+  storyOrders,project,transact,classify,decode,load,restore,persist,replaceSave,key,legacyKey,SaveError
+}
+
+</script>
+<script>
+'use strict'
+const surface=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
+const landscape=surface(920,620),interior=surface(920,810)
+let c,seed=328
+const rnd=n=>Math.floor((seed=seed*16807%2147483647)/2147483647*n)
+const pick=a=>a[rnd(a.length)]
+const ink='#3e303c',wood='#885746',gold='#e7af5c',milk='#fff6e8'
+function r(x,y,w,h,color){
+  c.fillStyle=color
+  c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
+}
+function oval(x,y,a,b,color){
+  for(let i=-b;i<=b;i++){
+    const w=Math.round(a*Math.sqrt(1-(i/(b+.35))**2))
+    r(x-w,y+i,w*2+1,1,color)
+  }
+}
+function line(x,y,X,Y,color,w=1){
+  const n=Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y),1))
+  for(let i=0;i<=n;i++)r(x+(X-x)*i/n,y+(Y-y)*i/n,w,w,color)
+}
+function box(x,y,w,h,color,b=ink){
+  r(x-1,y-1,w+2,h+2,b);r(x,y,w,h,color)
+}
+function glow(x,y,size,color){
+  const g=c.createRadialGradient(x,y,0,x,y,size)
+  g.addColorStop(0,color);g.addColorStop(1,'transparent')
+  r(x-size,y-size,size*2,size*2,g)
+}
+const petals=[['#992e46','#be414d','#f58573'],['#ac5570','#df899d','#ffccbd'],['#bb9693','#fff6e8','#ffe3a6']]
+function lily(x,y,k,h=12,cut=false){
+  const [dark,mid,light]=petals[k],z=y-h
+  line(x,y,x+1,z,'#314b3a')
+  for(const d of [-1,1]){
+    line(x,y,x+4*d,y-6,'#395a45',2)
+    line(x,y,x+6*d,y-4,'#789654')
+    const length=[7,6,5][k]
+    line(x,z,x+d*length,z-5,dark)
+    line(x,z,x+d*(k+2),z-7,dark)
+    r(x+d*length,z-6,1,1,gold);r(x+d*(k+2),z-7,1,1,gold)
+    line(x,z,x+4*d,z-2,mid,2)
+    r(x+5*d,z-1,2,3,dark)
+    r(x+4*d,z-2,2,2,light)
+    line(x,z,x+3*d,z+3,dark,2)
+    r(x+3*d,z+2,2,2,mid)
+    if(k===1)r(x+3*d,z-4,2,3,mid)
+  }
+  r(x,z-4,2,6,mid);r(x,z,2,1,gold)
+  if(cut){r(x-2,y-6,5,2,'#efe3bb');r(x+2,y-5,2,3,'#efe3bb')}
+}
+function gardenSprite(x,y,k,stage,cut=false){
+  if(stage===3)return lily(x,y,k,14,cut)
+  oval(x,y,4,2,'#ac7051')
+  if(!stage){r(x-1,y-2,2,2,'#e4b879');return}
+  line(x,y,x,y-6*stage,'#34583d',2)
+  oval(x-2,y-5,3,2,'#91ae5c');oval(x+3,y-3,2,2,'#769051')
+  if(stage===2){oval(x,y-12,2,3,petals[k][1]);r(x-1,y-14,1,2,petals[k][2])}
+}
+const grove=['#253f39','#3e6150','#53755a','#769464','#95af71','#b5c48b']
+const pine=['#253f39','#315448','#436954','#5a825e','#80a06e','#a7b983']
+function bush(x,y,a,p=grove){
+  const b=Math.ceil(a*.65)
+  oval(x,y,a,b,p[0])
+  oval(x-1,y-2,a,b,p[1])
+  for(const [u,v,z] of [[-.47,-.21,2],[.44,-.15,2],[0,-.5,3],[-.4,-.52,3],[-.19,-.72,4]]){
+    const X=x+u*a,Y=y+v*a
+    oval(X,Y,Math.ceil(a*.53),Math.ceil(a*.37),p[z])
+    r(X-2,Y-a*.27,4,2,p[z+1]);r(X-5,Y-a*.27+3,2,1,p[z+1])
+    if(a>=10){
+      const side=Math.sin(X+Y)*.28*a
+      r(X+side,Y+a*.31,4,3,p[z]);r(X+side-3,Y+a*.27,7,3,p[z])
+      r(X-2,Y-a*.33,3,2,p[z+1])
+    }
+  }
+}
+function tree(x,y,a){
+  const kind=Math.abs(Math.floor(x*.2+y))%4
+  const p=kind===1?pine:grove
+  oval(x+6,y,a,9,'#527457')
+  oval(x,y,18,5,p[0])
+  for(const d of [-1,1]){
+    line(x,y-21,x+19*d,y-42,ink,6)
+    line(x,y-21,x+19*d,y-43,wood,3)
+    line(x,y-9,x+d*14,y,ink,3)
+  }
+  for(let i=0;i<40;i++){
+    const u=kind===0?0:Math.round(6*Math.sin(i*.1))
+    r(x+u-7,y-i,15,1,ink)
+    r(x+u-5,y-i,7,1,'#6d5041')
+    r(x+u-5,y-i,3,1,'#956749')
+  }
+  if(kind===3){
+    for(let i=0;i<4;i++){
+      const ymax=y-a*(.43+i*.43),width=a*(.81-.15*i)
+      for(let z=0;z<=a;z++){
+        const span=Math.round((z/a)**1.6*width)
+        const v=ymax-a+z
+        r(x-span,v,2*span+1,2,p[1])
+        r(x-span,v,Math.ceil(span*.88),1,p[2])
+        if(z<a*.84)r(x-span,v,Math.round(span*.37),1,p[3])
+      }
+      for(let j=0;j<9;j++){
+        const u=x-width+j*width/4
+        line(u,ymax-6,u-3,ymax+rnd(4),p[j<4?2:1],3)
+      }
+    }
+    return
+  }
+  const crown=[
+    [[-.55,-.91,.53],[.53,-.88,.48],[0,-.78,.51],[-.48,-1.28,.5],[.34,-1.27,.58],[0,-1.62,.46]],
+    [[-.32,-.88,.44],[.34,-.83,.5],[0,-1,.51],[-.27,-1.42,.46],[.21,-1.59,.42],[-.11,-1.98,.37]],
+    [[.61,-.79,.6],[-.54,-.93,.55],[0,-.9,.64],[.39,-1.24,.5],[-.27,-1.36,.63]]
+  ]
+  for(const [u,v,k] of crown[kind])bush(x+a*u,y+a*v,Math.floor(a*k),p)
+  for(let i=0;i<18;i++){
+    const b=x+rnd(a)-a/2,u=y-rnd(a)-a*.75
+    r(b,u,3,2,p[3]);r(b-2,u-2,3,2,p[4])
+  }
+  tuft(x-12,y)
+}
+function windowPane(x,y,w,h){
+  box(x-2,y-2,w+4,h+4,wood)
+  box(x,y,w,h,'#ff9e50')
+  r(x+1,y+4,w-2,h-5,gold);r(x+2,y+7,w-4,h-8,'#fff29e')
+  r(x+w/2-1,y,2,h,wood);r(x,y+h/2,w,2,wood)
+  box(x-4,y+h+2,w+8,3,'#b46d49')
+  glow(x+w/2,y+h/2,24,'#ffb33955')
+}
+// Ground anchors feed the post art, the cable endpoints and the night pass.
+const pathLamps=[[331,240],[583,266],[577,493],[305,348],[433,374],[728,320]]
+const lampCenter=([x,y])=>[x,y-33]
+const cablePoint=t=>{
+  const [x,y]=pathLamps[0],[u,v]=pathLamps[1]
+  return [Math.round(x+(u-x)*t),Math.round(y-40+(v-y)*t+104*t*(1-t))]
+}
+const stringBulbs=Array.from({length:17},(_,i)=>cablePoint((i+1)/18))
+const lanternGlass=[
+  {glass:gold,light:'#ffbb49',core:'#ffe6a7'},
+  {glass:'#f07a9a',light:'#ff6492',core:'#ffd5de'},
+  {glass:'#80cfdb',light:'#61cadd',core:'#d4fff7'}
+]
+function lanternFinish(){
+  const story=s.stories
+  return lanternGlass[story?.market?story.lantern:0]
+}
+function stringLights(){
+  const {glass,light,core}=lanternFinish()
+  let [x,y]=cablePoint(0)
+  for(let i=1;i<=72;i++){
+    const [u,v]=cablePoint(i/72)
+    line(x,y,u,v,ink)
+    x=u;y=v
+  }
+  for(const [i,[u,v]] of stringBulbs.entries()){
+    r(u,v,1,4,ink)
+    r(u-1,v+2,3,2,wood)
+    oval(u,v+5,2,2,i%2?core:glass)
+    r(u,v+4,1,2,milk)
+    glow(u,v+5,9,light+'99')
+  }
+}
+function lantern(x,y){
+  const {glass,light}=lanternFinish()
+  box(x-4,y,9,12,wood);r(x-3,y+1,7,8,glass);r(x-1,y+2,3,6,milk)
+  r(x-6,y-2,13,3,ink);r(x-3,y-4,7,3,ink)
+  glow(x,y+5,20,light+'a0')
+}
+function gable(x,y,a){
+  for(let i=0;i<=a;i++){
+    r(x-i,y+i,2*i+1,2,ink)
+    if(i>5)r(x-i+5,y+i,2*i-9,2,i%5===0?'#a86549':'#e49e61')
+  }
+  for(const d of [-1,1]){
+    line(x,y-3,x+d*(a+3),y+a,ink,5)
+    line(x,y-2,x+d*(a+3),y+a+1,'#a63d3e',3)
+    line(x,y-3,x+d*(a+3),y+a,gold)
+  }
+}
+const roofs=[
+  ['#9e3644','#b24044','#ad4148','#c65243','#e67550','#872e42'],
+  ['#275c48','#487454','#408055','#5f9156','#a4bf69','#214438'],
+  ['#374663','#446080','#475373','#557598','#81a6bd','#303451'],
+  ['#663e64','#7d4973','#90567c','#a95881','#d7899d','#472742']
+]
+function cottage(style,design=s.design){
+  const roof=roofs[style.roof]
+  const door=['#356260','#a13148','#a76b38','#a488c5'][style.door]
+
+  oval(377,161,76,13,'#396043')
+  box(318,108,117,55,['#f3bd7d','#fff3ce','#95c193','#f39290'][style.siding])
+  for(let i=0;i<26;i++)r(320+rnd(109),121+rnd(39),6,2,pick(['#e89969','#ffda92']))
+  for(let x of [318,348,401,430])box(x,114,5,47,wood)
+  for(let x=317;x<435;x+=9)box(x,155,9,7,pick(['#876260','#b58670']))
+  box(406,52,14,43,wood);box(404,49,18,6,'#bc6654')
+  for(let i=0;i<5;i++)r(407+i%2*5,56+i*4,7,3,'#d88861')
+  for(let i=0;i<10;i++){
+    const a=43+i*3
+    box(376-a,63+i*6,2*a,10,ink)
+    for(let j=0;j<2*a-11;j+=12){
+      const x=377-a+j,y=64+i*6
+      r(x,y,12,7,roof[rnd(4)])
+      r(x,y,11,1,roof[4]);r(x,y+5,12,2,roof[5])
+    }
+  }
+  box(331,60,91,4,roof[4])
+  const size=Math.ceil(Layout.area(design)/30)
+  for(const x of [343,404].slice(0,size>=4?2:size>=2?1:0)){
+    box(x-10,88,21,22,wood)
+    gable(x-1,76,12)
+    windowPane(x-6,91,12,13)
+  }
+  if(size>=6){
+    for(let i=0;i<6;i++)lily(358+i*7,77,i%3,6)
+  }
+  for(let x of [333,417]){
+    windowPane(x-8,131,16,17)
+    for(let i=-9;i<11;i+=3)oval(x+i,153-rnd(3),2,2,pick(['#427149','#d84d57','#ffac89']))
+  }
+  box(351,107,49,54,wood);r(355,113,41,47,'#df9059')
+  gable(374,81,29)
+  oval(376,105,9,9,ink);oval(376,105,7,7,gold)
+  r(375,98,2,15,wood);r(369,104,15,2,wood)
+  oval(376,136,15,15,ink);r(361,136,31,26,ink)
+  oval(376,136,12,12,door);r(364,136,25,25,door)
+  for(let x=365;x<389;x+=5)r(x,135,1,25,'#223d42')
+  oval(376,134,6,6,ink);oval(376,134,4,4,gold)
+  r(375,130,2,9,wood);r(372,133,9,2,wood)
+  r(384,146,3,3,gold)
+  for(let i=0;i<3;i++)box(360-i*3,161+i*4,33+i*6,3,'#ca9365')
+  if(design.floor.includes(5)){
+    box(353,114,46,4,wood)
+    for(let i=354;i<=398;i+=5)box(i,104,2,9,'#ca9468')
+    box(352,102,48,2,'#f6ce93')
+    for(let i=0;i<3;i++)lily(357+i*5,110,i,5)
+  }
+  lantern(354,132);lantern(398,132)
+  for(let x of [316,431,343,406]){
+    for(let j=0;j<19;j++)oval(x+rnd(9)-4,121+rnd(15),2,2,pick(grove.slice(1,5)))
+  }
+}
+// Broad masses first, with deliberately sparse detail at their edges.
+const field='#94ac72',sunlit='#b5c48b',shade='#769665',shore='#467c80',ribbonRed='#be414d'
+function tuft(x,y,bloom=false){
+  r(x-3,y,8,1,shade)
+  line(x-2,y-3,x,y,'#577850')
+  line(x+2,y-4,x+1,y,'#608454')
+  r(x-1,y-2,1,2,'#d3d898')
+  if(bloom){r(x+1,y-5,3,2,milk);r(x+2,y-4,1,1,gold)}
+}
+function patch(x,y,a,b,col,flowers=0){
+  for(let j=-b;j<=b;j++){
+    const half=Math.sqrt(1-(j/b)**2)*a
+    const offset=8*Math.sin(j*.16+x)+3*Math.sin(j*.32+x)+rnd(4)
+    r(x-half+offset,y+j,2*half,1,col)
+  }
+  for(let i=0;i<flowers;i++)tuft(x+rnd(a)-a/2,y+rnd(b)-b/2,i%4===1)
+}
+function track(fn){
+  for(let i=0;i<=130;i++){
+    const [x,y,w]=fn(i/130)
+    oval(x,y,w,Math.round(w*.67),'#c5ac79')
+  }
+  for(let i=0;i<=130;i++){
+    const [x,y,w]=fn(i/130)
+    oval(x,y,w-2,Math.round(w*.6),'#d6b783')
+    if(i%6===3)r(x+rnd(w)-w/2,y,2+rnd(4),1,pick(['#f3d89d','#c6a570']))
+    if(i%21===2)tuft(x+(i%2?1:-1)*(w+2),y)
+  }
+  for(const t of [.16,.18,.24,.69,.73]){
+    const [x,y]=fn(t),u=x+rnd(15)-7
+    oval(u,y,5,2,'#ae8869');oval(u,y-1,5,2,'#e9cc9d')
+    r(u-3,y-3,5,1,'#f4dcb3')
+  }
+}
+function wreath(x,y,k){
+  for(const [u,v,h] of [[-18,1,9],[-12,-2,16],[-5,4,12],[1,0,18],[13,-3,14],[21,1,9],[5,4,11]]){
+    tuft(x+u,y+v)
+    lily(x+u,y+v,k,h)
+  }
+}
+function lake(){
+  // The wet edge is the collision ellipse. Irregular patches break the dry bank.
+  oval(220,130,119,90,'#6b8761')
+  oval(220,130,113,84,shore)
+  for(let j=-83;j<83;j++){
+    const half=Math.sqrt(1-(j/84)**2)*113
+    const left=220-half+10+8*Math.cos(.15*j)
+    const n=2*half-24-9*Math.sin(.12*j)
+    if(n>0)r(left,130+j,n,1,'#508b8e')
+    if(n>0&&j<-25)for(let u=0;u<n;u+=3){
+      if(j<-42+8*Math.sin((left+u)*.1)+4*Math.cos((left+u)*.19))r(left+u,130+j,3,1,'#395e68')
+    }
+  }
+  for(const [x,y,w] of [[149,128,26],[174,124,11],[190,162,14],[229,105,28],[246,101,8],[243,157,32],[220,158,6],[295,125,18],[181,188,25]]){
+    r(x,y,w,1,'#a1c5af');r(x+2,y+3,w/2,1,'#6ba49f')
+  }
+  for(const [x,y] of [[158,157],[165,151],[144,159],[158,166],[199,125],[214,127],[276,101],[285,107],[265,111],[297,136]]){
+    oval(x,y,7,3,'#365c5d');oval(x,y-2,6,3,'#8db177')
+    line(x,y-2,x+4,y-4,shore)
+    if(x===158||x===276){oval(x,y-4,3,1,'#df899d');r(x-1,y-7,3,3,milk)}
+  }
+  for(const [x,y,a] of [[118,180,22],[150,207,20],[210,216,18],[326,177,18],[355,110,24]]){
+    patch(x,y,a,9,shade,4)
+    for(let i=0;i<6;i++){
+      const u=x-8+rnd(20),v=y-rnd(20)
+      line(u,y-1,u+i-3,v-7,'#395e4d',2)
+      if(i%2)r(u+i-3,v-11,2,7,wood)
+    }
+  }
+  for(let i=0;i<7;i++){
+    box(263+i%2,171+i*6,29,5,'#bb895c','#664842')
+    r(265,171+i*6,23,1,'#e3b578')
+  }
+  for(const x of [263,291])for(const y of [169,201]){
+    box(x-2,y,5,10,wood);oval(x,y,3,2,'#d5a473')
+  }
+}
+function signpost(){
+  oval(401,301,13,3,'#7c8957')
+  box(394,271,4,29,wood);r(394,272,1,26,gold)
+  for(const d of [-1,1]){
+    const y=d<0?272:284
+    box(384,y,25,9,'#daac71')
+    for(let i=0;i<5;i++)r(396+(13+i)*d,y+i,1,9-2*i,'#a3734e')
+    if(d<0){r(391,y+3,7,4,'#517651');r(392,y+2,5,3,ribbonRed);r(390,y+1,2,2,milk)}
+    else {r(395,y+3,7,5,milk);r(398,y+5,2,3,wood);for(let i=0;i<4;i++)r(398-i,y+i,i*2+1,1,ink)}
+  }
+  tuft(389,301,true)
+}
+function bow(x,y,t=0){
+  const lift=t%8<2?Math.round(2*Math.sin(t*3)):0
+  line(x,y,x+10,y+5+lift,ribbonRed,2)
+  line(x+10,y+5+lift,x+16,y+3+lift,ribbonRed,2)
+  line(x,y,x-2,y+7,ribbonRed,2)
+  for(let d of [-1,1]){oval(x+3*d,y-1,3,2,ribbonRed);r(x-1+d*4,y-2,3,1,'#e98a84')}
+  r(x-1,y-1,3,3,'#942f41')
+}
+function plotBed(){
+  for(let i=0;i<2;i++)box(180,283+i*8,99,3,'#b58359')
+  for(let x=180;x<=280;x+=20)box(x,276+(x%3),5,19,'#dfae76')
+  for(let i=0;i<2;i++)box(186,300+i*22,86,21,'#885746','#633940')
+  for(const [x,y] of plots){
+    oval(x,y,10,6,'#693e39');r(x-9,y-5,5,1,'#ae7256')
+  }
+  oval(167,342,12,3,'#667f51')
+  oval(157,332,5,6,ink);oval(157,332,3,4,field)
+  line(170,336,181,325,ink,4);line(170,336,181,325,'#538380',3)
+  box(160,328,14,13,'#477776');r(161,329,4,11,'#81ad95')
+  box(158,326,18,2,'#98b59d');line(179,322,184,327,ink,2)
+}
+function paintWorld(){
+  seed=328
+  c=landscape.getContext('2d')
+  r(0,0,920,620,field)
+  for(const [x,y,a,b] of [[218,328,163,99],[455,310,142,64],[633,235,156,71],[541,456,136,87],[332,213,94,45],[689,549,135,64]])patch(x,y,a,b,sunlit)
+  for(const [x,y,a,b] of [[122,92,490,88],[761,75,300,59],[44,347,68,316],[907,295,95,311],[188,558,288,93],[793,461,96,85],[337,416,104,28],[520,155,60,36]])patch(x,y,a,b,shade,17)
+  for(const [x,y] of [[170,388],[660,369],[610,328],[471,203],[329,468],[278,415],[530,513],[351,356],[705,512],[388,292],[692,173],[575,282],[219,366],[553,210],[241,443],[604,403],[481,267],[344,254],[453,395],[436,422]]){
+    const v=x%2?'#9fb67e':'#aec186'
+    oval(x,y,13,4,v);oval(x-9,y+4,6,2,v)
+    r(x+13,y,9,1,v);r(x+8,y-5,6,2,v)
+  }
+  for(const route of [
+    t=>[445+95*t+12*Math.sin(t*6),322+t*165,18],
+    t=>[445+t*191,322-76*t+12*Math.sin(6*t),20],
+    t=>[445-t*162,322+9*Math.sin(t*5),15],
+    t=>[445-t*167,322-115*t,13],
+    t=>[641+97*t,248+56*t,11],
+    t=>[540+145*Math.sin(t*2),485+t*140,16]
+  ])track(route)
+  lake()
+  for(const [x,y,a] of [[363,153,36],[407,140,46],[462,139,29],[505,115,48],[795,165,47],[824,217,32],[107,470,38],[180,519,47],[292,542,38],[730,484,31],[774,464,49],[818,495,43]])tree(x,y,a)
+  for(let x=-5;x<960;x+=42+rnd(28)){
+    const y=x>105&&x<340?20+rnd(23):48+rnd(48)
+    tree(x,y,38+rnd(22))
+  }
+  for(let y=108;y<650;y+=48+rnd(25))for(const x of [11,889])tree(x+rnd(25)-10,y,39+rnd(18))
+  for(const [x,y,a] of [[135,70,12],[189,48,17],[286,59,14],[328,77,14],[367,196,9],[403,181,12],[336,457,14],[93,481,17],[140,480,12],[488,160,9],[824,365,10],[180,549,10],[783,471,12],[123,441,9]])bush(x,y,a,pine)
+  for(let x=0;x<945;x+=45+rnd(24))if(Math.abs(x-675)>48)tree(x,638+rnd(31),45+rnd(14))
+  for(const [x,y,n] of [[143,241,7],[354,169,8],[503,390,4],[683,231,3],[523,239,2],[779,315,4],[337,443,4],[241,522,6],[537,119,3],[599,466,4],[94,398,4],[721,562,3]]){
+    for(let j=0;j<n;j++)bush(x+13*j,y+rnd(9),10+rnd(9),j%2?grove:pine)
+  }
+  for(const [x,y] of [[302,378],[171,361],[317,282],[367,276],[378,347],[448,272],[512,305],[575,331],[685,296],[562,481],[481,471],[404,422],[356,481],[477,172],[754,364],[322,211],[388,207],[418,247],[621,397],[793,424]]){
+    for(let j=0;j<6;j++)tuft(x+rnd(26),y+rnd(12),j<2)
+  }
+  plotBed()
+  c.setTransform(1,0,0,1,260,70)
+  cottage(s.exterior)
+  c.setTransform(1,0,0,1,0,0)
+  // Folded throw on the porch bench.
+  box(534,222,34,11,'#bd885b')
+  for(const x of [536,563])box(x,233,3,5,wood)
+  box(532,231,38,4,'#d6a576')
+  box(540,227,15,9,'#88516a');r(540,229,15,2,'#df899d')
+  for(let i=0;i<4;i++)r(541+4*i,236,1,3,milk)
+  for(const [x,y,k] of [[144,262,1],[700,241,0],[374,440,2]])wreath(x,y,k)
+  box(740,271,5,21,wood);box(732,264,20,13,ribbonRed)
+  oval(737,266,6,6,ink);oval(737,266,5,5,'#dc6e63')
+  r(732,266,11,10,'#dc6e63');r(734,268,7,2,ink)
+  r(748,255,2,14,ink);r(749,255,7,5,gold)
+  tuft(749,291,true)
+  for(const [x,y] of pathLamps){
+    box(x-2,y-30,4,30,wood);lantern(x,y-38);tuft(x-4,y)
+  }
+  paintYard(s.design,80,216,18,false)
+  signpost()
+  paintRoom()
+}
+function paintRoom(){
+  seed=536
+  c=interior.getContext('2d')
+  r(0,0,920,810,'#263c39')
+  for(let i=0;i<3900;i++)r(rnd(920),rnd(810),3,2,pick(['#395440','#30493d','#1e3535']))
+  for(let i=0;i<19;i++)bush(96+36*i,105+rnd(15),25,pine)
+  paintDesign(s.design,108,136,false)
+}
+function sprite(x,y,rows,palette){
+  rows.split(' ').forEach((row,j)=>[...row].forEach((v,i)=>{
+    if(palette[v])r(x+i,y+j,1,1,palette[v])
+  }))
+}
+function girl(x,y,step=0,dir='down',pose=''){
+  oval(x,y,10,3,'#61443766')
+  const shift=dir==='left'?-2:dir==='right'?2:0
+  const bend=pose==='kneel'?5:0
+  if(!bend){
+    box(x-5,y-6,3,5-step,wood)
+    box(x+2,y-6,3,5+step,wood)
+  }
+  const top=y-30-Math.abs(step)+bend
+  const face=[
+    '.......iiiiii','.....iibbbbbai','....ibbccbbbaai','...ibbcbbbbbbaai',
+    '..ibbbbbbbbbbbbai','..ibbbbaabbbbbbai','.ibbbbaaaabbabbbai',
+    '.ibbbaafffaabbbaai','.ibbafffffffaaffai','.ibbafffffffffffai',
+    '.ibbaffiffffiffaai','.ibbaffiffffiffaai','.ibbapppffffpppaai',
+    '.iaabaffffffffabai','..iaaabfffffbaabi','...iaaaiiiiiaaai'
+  ]
+  const body=[
+    '....irrwwwwwrri','...irrwwgggwwrri','..irrwwgggggwwrri',
+    '..irrwggggggggwri','..iffgggwwwgggffi','..iffgggwwwgggffi',
+    '...irgggggggggri','...irgggggggggri','..irrrwwwwwwwrrri',
+    '..irrrrrrrrrrrrri','...iiiiiiiiiiiii'
+  ]
+  const palette={i:ink,a:'#492f39',b:'#6d4142',c:'#a66450',f:'#ffd7ad',p:'#ef967e',r:ribbonRed,w:milk,g:'#45645c'}
+  sprite(x-10,top+15,body.join(' '),palette)
+  sprite(x-10,top,face.join(' '),palette)
+  if(dir==='up'){
+    oval(x,y-19+bend-Math.abs(step),8,6,palette.a)
+    oval(x-1,top+9,7,5,palette.b)
+    r(x-5,top+12,10,2,palette.a)
+    r(x-5,top+19,11,5,ribbonRed)
+    r(x-6,top+21,12,1,milk)
+  }else if(shift){
+    r(x-5,top+9,10,4,palette.f)
+    for(const i of [-3,2])r(x+i+shift,top+10,1,2,ink)
+    r(x-3*shift-1,top+9,2,5,palette.a)
+  }
+  // A little pressed flower in her hair.
+  const X=x-7+shift,Y=top+6
+  oval(X,Y,3,2,ribbonRed);r(X-1,Y-3,3,6,ribbonRed)
+  r(X-1,Y-1,2,2,gold)
+  if(pose==='wrap'){
+    box(x-6,top+18,12,6,milk)
+    r(x,top+18,2,6,ribbonRed);r(x-6,top+20,12,1,ribbonRed)
+  }
+}
+function kitten(x,y,k,action,t,bond,collarVisible=true){
+  oval(x,y,10,3,'#53344366')
+  const [coat,stripe]=[['#ea9956','#b75d37'],['#fff6e8','#c9b8b7'],['#554862','#35283c']][k]
+  const nap=action==='nap'||action==='sleep',stretch=action==='stretch'
+  const walking=action==='walk'||action==='wander'||action==='follow'
+  const beat=Math.round(Math.sin(t*12))
+  if(action==='play')y-=Math.abs(Math.sin(t*6))*8
+  if(nap){
+    oval(x,y-5,10,6,ink);oval(x,y-5,9,5,coat)
+    oval(x-5,y-5,5,4,milk)
+    for(const u of [-7,-3])r(x+u,y-6,2,1,ink)
+    for(const u of [-9,-3])line(x+u,y-7,x+u,y-11,coat,3)
+    line(x+8,y-6,x+3,y-3,stripe,3);line(x+3,y-3,x-4,y-3,stripe,3)
+    return
+  }
+  const wave=Math.round(2*Math.sin(t*2.4))
+  for(const [v,w] of [[ink,4],[coat,2]]){
+    const u=w===2?1:0
+    line(x+4+u,y-3+u,x+9+u,y-6+u,v,w)
+    line(x+9+u,y-6+u,x+8+wave+u,y-11+u,v,w)
+  }
+  oval(x,y-5,6,5,ink);oval(x,y-5,5,4,coat)
+  for(const d of [-1,1])r(x+d*3-1,y-3+(walking?d*beat:0),3,3,milk)
+  if(stretch){oval(x-6,y-2,6,2,ink);oval(x-6,y-2,5,1,milk)}
+  const X=x-(stretch?4:0),Y=y-(stretch||action==='feed'?13:19)+(walking?Math.abs(beat):0)
+  sprite(X-8,Y,'..i.........i ..ii.......ii ..iai.....iai ..ipaaiiiaapi ..iaaababaaai .iaaaababaaaai .iaaaaaaaaaaai .iaaiaaaaaiaai .iaaiwwwwwiaai .ippwwwbwwwppi ..iwwwwwwwwwi ...iiiiiiiii',{i:ink,a:coat,b:stripe,w:milk,p:'#e79a8d'})
+  for(const u of [-4,2]){
+    if(action==='pet'||t%5.3>5.1){r(X+u,Y+7,1,1,coat);r(X+u-1,Y+8,3,1,ink)}
+    else if(k===2)r(X+u,Y+7,1,2,gold)
+  }
+  if(bond>=3&&collarVisible&&!stretch){r(x-5,y-7,10,2,ribbonRed);r(x-1,y-6,2,2,gold)}
+  if(action==='feed')box(x-7,y,13,3,'#c56656')
+  if(action==='play'){oval(x-14,y,4,4,ribbonRed);r(x-16,y-2,4,1,'#ea98a5')}
+}
+function icon(type,x,y){
+  if(type==='Map'){
+    for(let i=0;i<3;i++){
+      const X=x-10+i*7,Y=y-8+i%2*2
+      box(X,Y,6,14,i===1?'#d6b783':milk)
+      r(X+1,Y+4,4,6,i===2?shore:shade)
+    }
+    line(x-6,y+4,x+6,y-3,wood)
+    oval(x+4,y-3,2,2,ribbonRed)
+  }
+  if(type==='Florist'){
+    for(let i=0;i<3;i++)lily(x-5+i*5,y+6,i,i===1?10:7)
+    for(let i=0;i<10;i++)r(x-7+i/2,y+i,14-i,1,i===5?ribbonRed:'#dab586')
+    r(x-3,y+8,6,2,wood)
+  }
+  if(type==='Build'){
+    line(x-8,y+7,x+6,y-6,ink,4);line(x-7,y+8,x+6,y-5,'#d8a368',2)
+    line(x-1,y-10,x+7,y-2,ink,4);line(x,y-9,x+8,y-1,'#838690',2)
+    line(x-2,y-10,x-5,y-7,ink,3)
+  }
+  if(type==='Close'||type==='Muted'){
+    const u=type==='Muted'?x+6:x,a=type==='Muted'?3:6
+    for(const d of [-1,1])line(u-a,y-d*a,u+a,y+d*a,ink,2)
+  }
+  if(type==='Sound'||type==='Muted'){
+    for(let i=0;i<6;i++)r(x-7+i,y-i-1,2,3+2*i,ink)
+    r(x-10,y-3,5,7,ink)
+    if(type==='Sound')for(const i of [3,6]){
+      line(x+i,y-i,x+i+2,y,ink,2);line(x+i+2,y,x+i,y+i,ink,2)
+    }
+  }
+  if(type==='Settings'){
+    for(let i=0;i<8;i++)oval(x+Math.sin(i*.785)*8,y+Math.cos(i*.785)*8,2,2,ink)
+    for(const [a,v] of [[8,ink],[6,'#a9afa5'],[4,ink],[2,milk]])oval(x,y,a,a,v)
+  }
+  if(type==='Undo'||type==='Redo'){
+    const d=type==='Undo'?1:-1
+    r(x-7,y-4,15,3,ink);r(x+6*d,y-3,3,10,ink)
+    for(let j=0;j<7;j++)r(x-d*(9-j),y-3-j,1,1+2*j,ink)
+  }
+  if(type==='Bookshelf'){
+    box(x-15,y-29,30,30,wood)
+    for(let j=0;j<3;j++)for(let i=0;i<7;i++)box(x-13+i*4,y-27+j*9,3,7,[gold,'#468575','#c55364',milk][(i+j)%4])
+  }
+  if(type==='Sofa'){
+    box(x-16,y-18,32,18,'#a84965');box(x-14,y-9,28,8,'#dd8287')
+    for(const d of [-1,1]){box(x+d*14-3,y-11,6,12,'#b65771');oval(x+d*9,y-13,4,4,milk)}
+  }
+  if(type==='Hearth'){
+    box(x-14,y-22,28,22,'#876466');box(x-17,y-24,34,4,wood);r(x-9,y-15,18,15,ink)
+    for(let i=-1;i<=1;i++)oval(x+4*i,y-6,3,i?4:8,i?'#ff7733':gold)
+    glow(x,y-6,26,'#ff9933aa')
+  }
+  if(type==='Bouquet'){
+    for(let i=0;i<3;i++)lily(x+5*i-5,y-5,i,i===1?18:14)
+    oval(x,y-4,7,6,'#568c9a');r(x-5,y-9,10,2,milk)
+  }
+  if(type==='Vanity'){
+    oval(x,y-21,12,13,wood);oval(x,y-21,10,11,'#a5dada');line(x-4,y-19,x+3,y-26,milk,2)
+    box(x-14,y-12,28,13,wood);box(x-11,y-9,22,7,'#e69869');r(x-1,y-7,3,3,gold)
+  }
+  if(type==='Piano'){
+    box(x-17,y-21,34,21,'#4e3846');r(x-16,y-12,32,9,milk)
+    for(let i=0;i<8;i++)r(x-15+4*i,y-12,2,5,ink)
+    box(x-7,y-25,14,10,milk)
+  }
+  if(type==='Cat')kitten(x,y+8,0,'',0,0)
+  if(type==='Garden')lily(x,y+10,0,13)
+  if(type==='Cottage'){
+    box(x-8,y-2,17,11,'#f3b967')
+    for(let i=0;i<10;i++)r(x-i,y-10+i,2*i+1,2,i%3?'#df5351':'#a03742')
+    box(x-3,y+2,6,7,wood)
+  }
+  if(type==='Mail'){
+    box(x-10,y-6,20,14,milk)
+    for(let d of [-1,1])line(x+9*d,y-6,x,y+1,wood)
+    oval(x,y+1,3,3,'#cb3949')
+  }
+  if(type==='Bag'){
+    box(x-4,y-10,8,6,gold);box(x-8,y-7,16,16,'#b8643e')
+    box(x-9,y-6,18,7,'#ef9852');box(x-2,y,4,4,gold)
+  }
+  if(type==='Bed'||type==='Cat bed'){
+    const w=type==='Bed'?17:12
+    box(x-w,y-18,2*w,21,wood);box(x-w+1,y-20,2*w-2,18,'#ca5470');oval(x,y-17,w-3,4,milk)
+  }
+  if(type==='Table'){
+    for(let d of [-13,10])box(x+d,y-9,4,10,wood)
+    box(x-17,y-18,34,14,'#ce8351')
+    if(s.stories?.picnic)picnicVase(x,y-9,s.stories.picnic)
+    else box(x-4,y-18,8,6,milk)
+  }
+  if(type==='Lamp'){box(x-2,y-18,4,18,wood);lantern(x,y-29)}
+  if(type==='Fern'){box(x-7,y-11,14,12,'#cb6953');bush(x,y-15,12)}
+}
+
+function market(t){
+  const x=540,y=470
+  const fabric=['#c24856','#338078','#764f87'][s.tier]
+  oval(x,y,32,6,'#43643888')
+  for(const d of [-1,1]){
+    box(x+d*22,y-35,3,34,wood)
+    oval(x+d*15,y,6,6,ink);oval(x+d*15,y,4,4,'#b77551');oval(x+d*15,y,1,1,gold)
+  }
+  for(let i=-2;i<=2;i++)lily(x+i*9,y-9,(i+3)%3,9)
+  box(x-25,y-12,51,10,wood)
+  for(let i=0;i<5;i++)r(x-24+i*10,y-11,9,8,'#c37847')
+  r(x-26,y-13,54,2,gold)
+  for(let i=0;i<9;i++){
+    const u=x-27+i*6,v=y-35-s.tier*3,color=i%2?milk:fabric
+    box(u,v,6,9,color);oval(u+3,v+9,3,3,color)
+  }
+  if(s.tier>0)for(let d of [-1,1]){
+    line(x+d*22,y-34,x+d*28,y-34,ink,2)
+    r(x+d*28,y-34,1,7,ink)
+    lantern(x+d*28,y-25)
+  }
+  if(s.tier===2){box(x-14,y-51,28,10,wood);lily(x,y-41,1,4)}
+  box(x-9,y-12,18,10,milk)
+  line(x-5,y-9,x-1,y-9,wood)
+  r(x-3,y-9,1,5,wood);r(x+1,y-8,4,3,ribbonRed)
+  bow(409,276,t);bow(x+20,y-22,t+1)
+  const ripple=t%9
+  if(ripple<2&&t>0){
+    const w=4+Math.round(ripple*6)
+    r(221-w,145-Math.round(ripple*2),2*w,1,'#aad4c2')
+    r(221-w/2,145+Math.round(ripple*2),w,1,'#89b5af')
+  }
+  if(s.earned>=75){
+    for(let i=0;i<6;i++){
+      const a=195+i*18+Math.cos(t+i)*8,b=294+Math.sin(t*2+i)*6
+      oval(a,b,3,2,gold);r(a,b-2,2,5,ink);r(a-2,b-4,3,2,milk)
+    }
+  }
+  if(s.earned>=300)stringLights()
+  if(s.earned>=900){
+    for(let i=0;i<5;i++){
+      const u=196+i*17+Math.cos(t*.5+i)*10,v=174+Math.sin(t*.7+i*4)*8
+      const d=Math.sin(t*.5+i)>0?-1:1
+      oval(u,v,4,2,'#ff9945')
+      r(u-d,v-2,2,4,milk);r(u+3*d,v-1,1,1,ink)
+      r(u-6*d,v-2+Math.sin(t*4),2,4,'#ffb978')
+      r(u-4,v-4,6,1,'#9ce3d9')
+    }
+  }
+}
+
+const boards=['#bf794e','#77463e','#93818a','#e2b77d','#a47351']
+const trimColors=['#9f5352','#47735b','#476688','#cc7551']
+function paintDesign(p,ox,oy,editing){
+  const size=36
+  for(let i=0;i<Layout.n;i++){
+    const x=ox+i%18*size,y=oy+Math.floor(i/18)*size
+    if(!p.floor[i]){
+      if(editing)box(x+1,y+1,34,34,'#375749','#466856')
+      continue
+    }
+    for(let j=0;j<4;j++){
+      r(x,y+j*9,size,9,boards[p.floor[i]-1])
+      r(x,y+j*9,size,1,'#41213055')
+      r(x+4+j*4,y+3+j*9,10,1,'#fff8ce30')
+    }
+    if(p.rugs[i]){
+      box(x+2,y+2,32,32,['','#ab415d','#437457','#415284'][p.rugs[i]],gold)
+      for(let j=-5;j<=5;j++)r(x+13+Math.abs(j),y+18+j,11-2*Math.abs(j),1,gold)
+    }
+    if(editing){r(x,y,1,36,'#fff1cb55');r(x,y,36,1,'#fff1cb55')}
+  }
+  for(let e=0;e<p.edges.length;e++){
+    const [a,b]=Layout.ends(e)
+    if(!p.floor[a]&&!p.floor[b])continue
+    const outer=!p.floor[a]||!p.floor[b],v=e>=Layout.vertical
+    const k=v?e-Layout.vertical:e,stride=v?19:18
+    const x=ox+k%stride*36,y=oy+Math.floor(k/stride)*36
+    const type=p.edges[e]
+    if(!outer&&!type)continue
+    const rail=outer&&p.floor[a>=0&&p.floor[a]?a:b]===5
+    const high=!editing&&!v&&!p.floor[a]&&!rail
+    const height=high?25:rail?4:7
+    const color=rail?'#edc986':trimColors[p.trim]
+    function strip(offset,len,width,paint){
+      if(v)r(x-Math.floor(width/2),y+offset,width,len,paint)
+      else r(x+offset,y-width+3,len,width,paint)
+    }
+    if(type===3){
+      strip(0,36,4,outer?gold:'#ecc188')
+      for(const u of [0,31])strip(u,5,9,ink)
+      if(outer){
+        const X=x+(v?0:18),Y=y+(v?18:0)
+        oval(X,Y,6,6,ink);r(X-3,Y-1,7,2,gold);r(X-1,Y-3,2,7,gold)
+      }
+    }else{
+      strip(0,36,height+2,ink);strip(0,36,height,color)
+      if(high)r(x,y-23,36,2,'#e1a574')
+      if(type===2){
+        if(high)windowPane(x+8,y-20,19,13)
+        else {strip(5,26,7,ink);strip(6,24,5,'#89e4f4');strip(17,2,6,milk)}
+      }
+      if(rail&&!type)for(const u of [1,18,33])strip(u,3,8,wood)
+    }
+  }
+  p.items.forEach((v,i)=>{
+    if(v!==-1)icon(furniture[v],ox+i%18*36+18,oy+Math.floor(i/18)*36+31)
+  })
+}
+function paintYard(p,ox,oy,size,editing){
+  for(let i=0;i<Layout.n;i++){
+    const x=ox+(i%18+.5)*size,y=oy+(Math.floor(i/18)+.5)*size,v=p.yard[i]
+    if(editing){
+      box(x-17,y-17,34,34,Layout.reserved(i)?'#734234':'#81a555','#648849')
+      if(Layout.reserved(i)&&i%18%2===0&&Math.floor(i/18)%2===1)lily(x,y+8,i%3,14)
+    }
+    if(v===1){
+      r(x-size/2,y-size/2,size,size,'#d7b879')
+      oval(x,y,7,4,'#f6d693')
+    }
+    if(v===2)bush(x,y,9)
+    if(v===3)lily(x,y+6,0,10)
+    if(v===4){box(x-1,y-8,3,15,wood);lantern(x,y-15)}
+    if(v===5){oval(x,y,10,7,'#307a84');oval(x,y-1,8,5,'#71c6c9');r(x-4,y-3,7,1,milk)}
+    if(v===6){box(x-2,y-10,5,18,wood);bush(x,y-12,13,pine)}
+    if(v===7){box(x-9,y-4,18,8,wood);box(x-9,y-7,18,4,'#daa461')}
+    if(v===8)lily(x,y+6,1,10)
+  }
+}
+
+function paintLighting(mode){
+  if(mode==='Day')return
+  r(0,0,920,620,mode==='Night'?'#201d5099':'#72416055')
+  for(const [x,y] of [[593,208],[677,208],[636,177]]){
+    glow(x,y,37,'#ffab4488');glow(x,y,12,'#ffe6a7ed')
+  }
+  const {light,core}=lanternFinish()
+  for(const post of pathLamps){
+    const [x,y]=lampCenter(post)
+    glow(x,y,37,light+'88');glow(x,y,12,core+'ed')
+  }
+  glow(636,218,25,'#ffc3627a')
+  glow(229,324,62,'#ffcb8b4d')
+  glow(540,451,45,'#ffca7666')
+  if(s.earned>=300)for(const [x,y] of stringBulbs)glow(x,y+5,8,core+'be')
+}
+
+// A vase dresses the furniture sprite only, never the collision grid.
+function picnicVase(x,y,{recipe,paper}){
+  const glaze=papers[paper][1]
+  for(const d of [-1,0,1]){
+    const color=petals[recipe===3?d+1:recipe]
+    const u=x+5*d,v=y-18+Math.abs(d)*3
+    line(u,v,x,y-5,'#2f613e',2)
+    oval(u,v,3,2,color[0]);oval(u,v-1,2,2,color[1])
+    r(u-1,v-2,2,1,color[2]);r(u,v,1,1,gold)
+  }
+  oval(x,y-4,6,5,ink);oval(x,y-4,5,4,glaze)
+  box(x-3,y-10,7,3,glaze)
+  r(x-3,y-6,1,3,milk);r(x-5,y-3,11,1,gold)
+}
+
+// A small keepsake of the chosen flowers and paper. Always restore the
+// renderer and random sequence so a letter cannot affect the world canvas.
+function storyCard(id,recipe=3,paper=0){
+  const card=surface(160,68),previous=c,worldSeed=seed
+  card.className='story-card'
+  try{
+    c=card.getContext('2d')
+    seed=211
+    const kind=id.split('.')[0]
+    const night=kind==='market'
+    r(0,0,160,68,night?'#3c405f':'#ffdfad')
+    oval(110,15,10,10,night?milk:'#ff9869')
+    if(night)oval(106,12,9,9,'#3c405f')
+    for(let i=0;i<22;i++)r(rnd(160),rnd(22),night?1:11,1,milk)
+    for(let i=0;i<25;i++)oval(i*7,29,12,6+rnd(7),night?'#293953':'#94ae88')
+    r(0,28,160,40,night?'#465779':'#72adb2')
+    for(let i=0;i<44;i++)r(rnd(160),29+rnd(16),rnd(10)+2,1,night?'#8691af':'#bad8bd')
+    for(let i=0;i<9;i++)r(104+rnd(8),29+i*2,4+rnd(8),1,night?milk:'#ffd28d')
+    oval(74,68,117,25,'#516d45')
+    oval(74,69,117,23,'#91ae5c')
+    if(kind==='home'){
+      box(18,24,41,25,'#df955f');gable(37,3,21)
+      windowPane(22,29,9,10);windowPane(45,29,9,10)
+      box(34,34,9,15,'#375f5a')
+    }else if(night||kind==='shop'){
+      for(const x of [22,67])box(x,16,3,36,wood)
+      for(let i=0;i<9;i++){
+        const color=i%2?milk:night?'#954970':'#b94e44'
+        box(14+i*7,9,7,10,color);oval(17+i*7,19,4,3,color)
+      }
+      if(night){
+        for(const x of [31,59]){
+          line(x,21,x,27,ink);lantern(x,28)
+        }
+      }else{
+        for(let i=0;i<5;i++)lily(24+i*10,45,(i+1)%3,8)
+      }
+      box(17,42,59,11,wood);r(17,42,59,2,gold)
+    }else if(kind==='garden'){
+      for(let i=0;i<6;i++)box(11+i*11,26,7,23,'#e9be7e')
+      box(8,33,70,4,'#e9be7e')
+      for(let i=0;i<6;i++)lily(13+i*11,52,i%3,8+i%2*6)
+    }else{
+      for(let i=0;i<6;i++)box(0,32+4*i,45,3,'#c88b57')
+      for(const x of [7,40])box(x,26,4,12,wood)
+      for(let i=0;i<4;i++)for(let j=0;j<14;j++)
+        r(48+j*6,46+i*5,6,5,(i+j)%2?milk:'#df8173')
+    }
+    for(const x of [0,146,158])bush(x,44,16)
+    kitten(kind==='picnic'?68:47,59,s.coat,kind==='picnic'?'nap':'idle',0,s.bond,s.collar)
+    oval(99,60,17,3,'#53344366')
+    for(const d of [-1,0,1])lily(98+d*9,50,recipe===3?d+1:recipe,d?10:17)
+    for(let i=0;i<17;i++){
+      const width=17-Math.floor(i*.8)
+      r(98-width,44+i,2*width+1,1,ink)
+      r(99-width,44+i,2*width-1,1,papers[paper][1])
+    }
+    line(83,44,102,59,'#fff6e899')
+    r(89,53,19,2,ribbonRed);bow(98,53)
+    for(const x of [2,16,140,155])lily(x,69,x%3,5+rnd(9))
+    return card
+  }finally{c=previous;seed=worldSeed}
+}
+
+</script>
+<script>
+'use strict'
+const papers=[['Oat','#e7c998'],['Plum','#76506b'],['Rose','#df899d']]
+const customerNotes=['For the windowsill above the sink.','My sister kept the pink ribbon.',
+  'We tucked one into the buttonhole.','It looked like the shore at sunset.']
+function report(){
+  try{
+    const amount=settle(s,Date.now())
+    if(amount&&!save())return 0
+    return amount
+  }catch{warn('The clock or balance needs attention.');return 0}
+}
+function onReturn(){
+  const previous=s.discoveries.slice()
+  elapsedAway=Math.max(0,Date.now()-s.settled)
+  arrivalEarnings=report()
+  const change=s.discoveries.findLastIndex((v,i)=>v&&!previous[i])
+  if(newStoryMail())hint('New mail · Open Neighbourhood at the florist.')
+  else if(change>=0)hint(['The bees found the garden.','The path is strung with little lights.','Koi are swimming by the landing.'][change])
+  else if(s.thankYou==='unread')hint('Someone left a note under the ribbon.')
+  else if(arrivalEarnings)hint('Fresh flowers sold at the cart.')
+}
+function paragraph(text,style=''){
+  const p=document.createElement('p')
+  p.textContent=text;p.className=style;panel.append(p)
+  return p
+}
+function mapMenu(){
+  openPanel('Around the clearing')
+  const image=surface(276,186)
+  image.className='map-art'
+  const ctx=image.getContext('2d')
+  ctx.drawImage(landscape,0,0,276,186)
+  c=ctx
+  icon('Florist',162,140)
+  const x=s.inside?191:Math.round(s.x*.3),y=s.inside?72:Math.round(s.y*.3)
+  oval(x,y,5,5,milk);oval(x,y,3,3,ribbonRed)
+  panel.append(image)
+  const grid=document.createElement('div');grid.className='map';panel.append(grid)
+  for(const [type,title] of [['Garden','Lily garden'],['Cottage',s.inside?'Leave cottage':'Cottage'],['Lake','Moonlit lake'],['Cart','Flower cart'],['Cat',s.name||'Meet the cat'],['Mail',s.read.includes(false)||s.thankYou==='unread'||newStoryMail()?'Mail · New':'Mailbox']]){
+    const b=button(title,()=>visit(type),grid)
+    if(type==='Lake'){
+      const a=surface(28,28);c=a.getContext('2d')
+      oval(14,15,12,7,'#467c80');oval(16,15,6,3,'#91b77b');oval(16,12,3,2,'#df899d')
+      b.prepend(a)
+    }else b.prepend(thumbnail(type==='Cart'?'Florist':type,28))
+  }
+  paragraph('Choose a place to walk there. Tap another path to turn back.','sub')
+}
+function recipes(){
+  return orders.map(([title,need,price],recipe)=>{
+    const missing=need.map((n,k)=>Math.max(0,n-s.flowers[k]))
+    return {title,need,price,recipe,missing,short:missing.reduce((a,b)=>a+b,0)}
+  }).sort((a,b)=>a.short-b.short||b.price-a.price)
+}
+function bouquetLink(){
+  const best=recipes()[0]
+  if(!best.short)return button('Wrap '+best.title+' · '+best.price+' coins',()=>wrapMenu(best.recipe))
+  return button('See bouquet recipes',orderBook)
+}
+function shop(message=''){
+  if(writer&&!locked)report()
+  openPanel(tiers[s.tier],'<div class="ledger"></div>')
+  if(message)paragraph(message,'notice')
+  if(arrivalEarnings){
+    const minutes=Math.floor(elapsedAway/60000)
+    paragraph('The cart earned '+arrivalEarnings+' coins while you were away'+(minutes?' ('+Math.floor(minutes/60)+'h '+minutes%60+'m)':'')+'.')
+  }
+  paragraph('Every blooming lily earns a little more, even while you’re away. The flowers stay planted.')
+  const ready=s.garden.filter((_,i)=>canCut(s,i,Date.now())).length
+  if(!recipes()[0].short)bouquetLink().className='primary'
+  else if(ready)button('Collect fresh stems',()=>visit('Garden')).className='primary'
+  else button(s.garden.every(p=>!p)?'Grow your first bouquet':'Tend your lilies',()=>visit('Garden')).className='primary'
+  storyButton()
+  button('All bouquet recipes',orderBook)
+  const tools=row()
+  if(!recipes()[0].short)button('Visit garden',()=>visit('Garden'),tools)
+  button('Walk to cart',()=>visit('Cart'),tools)
+  if(s.tier<2){
+    const tier=s.tier,cost=upgrades[tier]
+    const b=button(tiers[tier+1]+' · '+[1.5,2][tier]+'× base rate · '+cost+' coins',()=>{
+      if(s.tier===tier&&command('UPGRADE'))shop('The new stall is open.')
+    })
+    b.id='upgrade'
+  }
+  button('Design my house',()=>plan())
+  refreshLedger()
+  refreshPage=()=>{
+    if(ready!==s.garden.filter((_,i)=>canCut(s,i,Date.now())).length)shop(message)
+  }
+}
+function refreshLedger(){
+  const el=$('.ledger')
+  if(el)el.textContent=s.coins+' coins  ·  +'+rate(s,Date.now())+' per hour'
+  const b=$('#upgrade')
+  if(b)b.disabled=s.coins<upgrades[s.tier]
+}
+function orderBook(request=null){
+  openPanel(request?storyTitle(request.id):'Bouquet bench','<div class="ledger"></div>')
+  refreshLedger()
+  paragraph('Your stems · '+colors.map((v,i)=>v+' '+s.flowers[i]).join(' · '))
+  recipes().forEach(({title,need,price,recipe:i,short,missing})=>{
+    const b=button(title+' · '+price+' coins',()=>wrapMenu(i,undefined,request))
+    const details=document.createElement('small')
+    details.textContent=(short?'Need ':'Ready · ')+(short?missing:need).map((n,j)=>n?n+' '+colors[j]:'').filter(Boolean).join(' + ')
+    b.append(details)
+    b.className='order'
+  })
+  button('Visit garden',()=>{
+    gardenOrder=request?{id:request.id,recipe:null}:null
+    visit('Garden')
+  })
+  if(request)button('Back to request',()=>requestLetter(request))
+  else button('Back to shop',()=>shop())
+}
+function wrapMenu(recipe,paper=s.lastWrap?.paper??0,request=null){
+  const [title,need,price]=orders[recipe]
+  openPanel(title)
+  if(request)paragraph('For '+storyTitle(request.id),'notice')
+  const art=surface(144,72)
+  art.className='bouquet'
+  c=art.getContext('2d')
+  r(0,0,144,72,'#e3ebd6')
+  oval(72,62,25,3,'#b8c89d')
+  const missing=[]
+  const stems=need.flatMap((n,k)=>Array.from({length:n},(_,j)=>({k,have:s.flowers[k]>j})))
+  stems.forEach(({k,have},i)=>{
+    const x=72+(i-(stems.length-1)/2)*17,y=21+Math.abs(x-72)*.4
+    line(x,y,72,52,have?'#436c48':'#a39985',2)
+    if(have)lily(x,y+14,k,15)
+    else {oval(x,y,8,8,'#9c9280');oval(x,y,7,7,'#e3ebd6')}
+  })
+  for(let i=0;i<30;i++)r(48+i*.6,32+i,48-i*1.2,1,papers[paper][1])
+  line(49,33,78,60,'#fff6e88a')
+  r(57,47,30,3,ribbonRed);bow(72,48)
+  if(s.bond>=18)kitten(117,56,s.coat,'play',0,s.bond,s.collar)
+  panel.append(art)
+  paragraph('Choose wrapping paper','sub')
+  const options=row()
+  papers.forEach(([label],i)=>{
+    const b=button(label,()=>wrapMenu(recipe,i,request),options)
+    b.setAttribute('aria-pressed',i===paper?'true':'false')
+    if(i===paper)b.classList.add('active')
+  })
+  need.forEach((n,i)=>{if(s.flowers[i]<n)missing.push((n-s.flowers[i])+' '+colors[i])})
+  if(missing.length){
+    paragraph('Still needed · '+missing.join(' and '))
+    button('Visit garden',()=>{
+      gardenOrder=request?{id:request.id,recipe,paper}:null
+      visit('Garden')
+    }).className='primary'
+  }else{
+    if(!request)paragraph('“'+customerNotes[recipe]+'”','letter')
+    const payment=price+(request?.bonus??0)
+    const b=button((request?'Deliver for ':'Wrap & sell for ')+payment+' coins',()=>{
+      b.disabled=true
+      const prior=storyOrders(s).map(item=>item.id)
+      if(request){
+        if(!command('DELIVER',{id:request.id,recipe,paper}))return
+        return delivered(request,payment)
+      }
+      if(!command('WRAP',{recipe,paper}))return
+      pose='wrap';poseUntil=last+3
+      if(s.bond>=18){cat.act='play';cat.until=last+3}
+      const unlocked=storyOrders(s).some(item=>!prior.includes(item.id))
+      finish(title+' sold · +'+price+' coins'+(unlocked?' · New request at the florist!':s.thankYou==='unread'?' · A note arrived!':''))
+    })
+    b.className='primary'
+  }
+  if(request){
+    if(request.recipe===null)button('Other bouquets',()=>orderBook(request))
+    button('Back to request',()=>requestLetter(request))
+  }else{
+    for(const item of storyOrders(s)){
+      if(item.recipe===null||item.recipe===recipe)button('For '+storyTitle(item.id),()=>requestLetter(item))
+    }
+    button('All bouquets',orderBook)
+  }
+}
+function cuttingTime(i){
+  const p=s.garden[i]
+  return Math.max(p.time+30000-p.boost,s.readyAt[i])
+}
+function cuttingLabel(i){
+  const left=Math.ceil((cuttingTime(i)-Math.max(Date.now(),s.settled))/1000)
+  return left<=0?'Ready':left<60?left+'s':Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+}
+// Keep a shortcut back to the chosen order while the player gathers stems.
+let gardenOrder=null
+function gardenRequest(){
+  if(!gardenOrder)return
+  const item=storyOrders(s).find(entry=>entry.id===gardenOrder.id&&entry.seen)
+  if(!item){gardenOrder=null;return}
+  const {recipe,paper}=gardenOrder
+  if(recipe===null)return button('Resume '+storyTitle(item.id),()=>orderBook(item))
+  const {title,missing,short}=recipes().find(entry=>entry.recipe===recipe)
+  if(short){
+    const needs=missing.map((n,k)=>n?n+' '+colors[k]:'').filter(Boolean)
+    paragraph(storyTitle(item.id)+' · Still needed for '+title+' · '+needs.join(' and '),'sub')
+  }
+  const b=button('Resume '+storyTitle(item.id),()=>wrapMenu(recipe,paper,item))
+  if(!short)b.className='primary'
+}
+function garden(i,message=''){
+  const now=Math.max(Date.now(),s.settled)
+  const timers=[]
+  function countdown(label,j){
+    const update=()=>{label.textContent=cuttingLabel(j)}
+    timers.push(update);update()
+  }
+  if(i===undefined){
+    openPanel('Lily garden')
+    if(message)paragraph(message,'notice')
+    const trio=s.garden.filter(v=>!v).length>=3&&s.seeds.every(n=>n>0)
+    const count=s.garden.filter((_,j)=>canCut(s,j,now)).length
+    const ready=!recipes()[0].short
+    if(count)button('Take cuttings · '+count,()=>{
+      if(command('CUT_ALL'))garden(undefined,count===1?'One stem in your bag.':'Added '+count+' stems to your bag.')
+    }).className='primary'
+    gardenRequest()
+    if(ready)bouquetLink().className=count||gardenOrder?'':'primary'
+    else if(s.flowers.some(Boolean))paragraph('Stems in your bag · '+colors.map((v,k)=>v+' '+s.flowers[k]).join(' · '),'sub')
+    if(trio)button('Plant 3 lilies · one of each',()=>{
+      if(command('PLANT_TRIO'))garden(undefined,'Tap a lily to water it. Take cuttings when ready.')
+    }).className=count||ready?'':'primary'
+    if(!s.garden.some(Boolean))paragraph('One of each colour makes a Lake bouquet worth 24 coins. Or tap an empty plot to choose a seed.','sub')
+    let a
+    plots.forEach((_,j)=>{
+      if(j%3===0)a=row()
+      const p=s.garden[j],st=p?stage(p,now):0
+      const b=button(p?colors[p.kind]:'Plot '+(j+1),()=>garden(j),a)
+      const label=document.createElement('small')
+      if(p)countdown(label,j)
+      else label.textContent='Empty'
+      const image=surface(30,30);c=image.getContext('2d')
+      if(p){oval(15,24,11,4,wood);gardenSprite(15,23,p.kind,st,!canCut(s,j,now))}
+      else {oval(15,19,12,6,wood);r(12,19,7,1,milk);r(15,16,1,7,milk)}
+      b.prepend(image);b.append(label);b.className='plot'
+    })
+    paragraph('Lilies bloom in 30 seconds. Cuttings grow back every 30 minutes. Blooms keep earning coins.','sub')
+    button('All bouquet recipes',orderBook)
+    button('Landscape garden',()=>plan('Garden'))
+  }else{
+    const p=s.garden[i]
+    if(!p){
+      openPanel('Plant in plot '+(i+1))
+      paragraph('Choose a seed. Lilies bloom in 30 seconds.')
+      if(s.readyAt[i]>now)paragraph('This plot is resting. Replanting keeps its cutting timer.','sub')
+      colors.forEach((v,k)=>{
+        const b=button(v+' · '+s.seeds[k]+' seeds',()=>{
+          if(command('PLANT',{i,kind:k})){garden(undefined,v+' lily planted.')}
+        })
+        const a=surface(26,26);c=a.getContext('2d');lily(13,21,k);b.prepend(a)
+        b.disabled=!s.seeds[k]
+      })
+    }else{
+      const a=stage(p,now)
+      openPanel(colors[p.kind]+' lily')
+      paragraph('Plot '+(i+1)+' · '+['Planted','Sprout','Budding','In bloom'][a])
+      if(!canCut(s,i,now)){
+        const line=paragraph('Next cutting in ')
+        const timer=document.createElement('strong');line.append(timer);countdown(timer,i)
+      }
+      if(a<3&&!p.boost)button('Water · bloom 10s sooner',()=>{if(command('WATER',{i}))garden(undefined,'Watered. The lily will bloom sooner.')}).className='primary'
+      if(a===3){
+        if(canCut(s,i,now))button('Take a cutting',()=>{if(command('CUT',{i}))garden(undefined,'Added one stem to your bag.')}).className='primary'
+        else paragraph('A fresh cutting will grow here. This bloom keeps earning in the meantime.')
+      }
+      paragraph('Removing this lily stops its income. Its seed goes back in your bag.','sub')
+      button('Remove lily & keep seed',()=>{if(command('LIFT',{i}))garden(undefined,'Seed returned to your bag.')})
+    }
+    button('All plots',()=>garden())
+  }
+  const signature=()=>s.garden.map((p,j)=>p?stage(p,Math.max(s.settled,Date.now()))+Number(canCut(s,j,Date.now())):'-').join()
+  const state=signature()
+  refreshPage=()=>{if(signature()!==state)garden(i);else timers.forEach(update=>update())}
+}
+function bag(){
+  openPanel('Garden bag')
+  storyButton()
+  colors.forEach((v,i)=>paragraph(v+' · '+s.seeds[i]+' seeds · '+s.flowers[i]+' stems'))
+  paragraph('Lifetime earnings · '+s.earned+' coins')
+  const names=['Garden bees','String lights','Lake koi']
+  paragraph(milestones.map((target,i)=>names[i]+(s.discoveries[i]?' ✓':' · '+(target-s.earned)+' coins to go')).join('\n'),'progress')
+  const samples=s.pressed.flatMap((found,i)=>found?[orders[i][0]]:[])
+  paragraph('Bouquet collection · '+samples.length+' of '+orders.length)
+  paragraph(samples.length?'Pressed petals · '+samples.join(', '):'A pressed petal from each new bouquet will go here.','notice')
+  button('Wrap a bouquet',orderBook)
+  button('Visit garden',()=>visit('Garden'))
+}
+
+// Requests never reserve stems. Only the final delivery spends them.
+const neighbourhood={
+  picnic:{
+    title:'Lakeside picnic',from:'June',
+    ask:'My sister and I used to count the little boats from the end of the jetty. She’s coming home on the morning ferry. Will you pick some flowers for our picnic?',
+    thanks:'She knew where to find me as soon as she saw the flowers. I made you a vase in my pottery class. The glaze came out just like your paper.',
+    reward:'A ceramic vase for your cottage',
+    gift:'Your bouquet now sits in a vase on each table. Add tables in Build → Decor.'
+  },
+  market:{
+    title:'Evening market',from:'Sol',
+    ask:'I’ve hung the last lantern over the bread stall. Could you bring a bouquet for the little table where we count the change?',
+    thanks:'We sold every loaf. Someone asked for the flowers too, but I took those home. I saved three shades of glass for your lanterns.',
+    reward:'Three lantern colours for the clearing',
+    gift:'Choose a glass colour. You can change it here whenever you like.'
+  },
+  garden:{
+    title:'The seed swap',from:'Fern',
+    ask:'We’re trading seeds by the potting shed. Could you bring flowers to mark the table where the children can fill their own envelopes?',
+    thanks:'The smallest gardener took home one seed of everything. She left me a very careful drawing of your flowers.'
+  },
+  shop:{
+    title:'The corner bakery',from:'Sol',
+    ask:'I’m putting a little stool by the window for people waiting on the first batch of buns. Could you brighten the sill?',
+    thanks:'There were three of us on that one stool this morning. We watched a bee work its way around your flowers.'
+  },
+  home:{
+    title:'A new doorstep',from:'June',
+    ask:'The cottage across the lane has new neighbours. I’ve baked a pie and found a basket. Would you tuck in a few flowers?',
+    thanks:'They invited me in for pie. Your flowers were the very first thing they unpacked a jar for.'
+  }
+}
+const storyKind=id=>id.split('.')[0]
+// Each neighbour's later letters follow up on earlier deliveries.
+const laterLetters=[
+  {
+    title:'The first sprout',
+    ask:'Remember the little girl with a pocket full of seeds? One has sprouted in an eggshell. She wants a grown flower beside it so she can draw them both.',
+    thanks:'She drew a ladder from the sprout to the lily. She said the sprout might need a little help getting that tall.'
+  },
+  {
+    title:'Room for two',
+    ask:'I found another stool at the market. The paint is still drying. Could you bring something pink to set between the two seats?',
+    thanks:'Two strangers sat down and got talking about your lilies. When I closed up, they were still outside comparing pictures of their gardens.'
+  },
+  {
+    title:'Pie for the lane',
+    ask:'The new neighbours are bringing my pie dish back. They filled it with plums. Would you pick something pale for the supper table?',
+    thanks:'We set the table out in the lane and kept adding chairs. Someone brought a fiddle. You might have heard us from the lake.'
+  },
+  {
+    title:'A little exhibition',
+    ask:'We’ve pinned a whole season of garden drawings to the shed. There’s a picture of your lilies right by the door. Could we put the real ones underneath?',
+    thanks:'We sold the very first drawing for two buttons and a peach. The artist went straight to the lake to paint the boats.'
+  },
+  {
+    title:'Breakfast by the water',
+    ask:'The two regulars by the window have planned a breakfast on the jetty. I’m packing their usual buns. Can you bring their usual flowers?',
+    thanks:'They sent back a painting of the bakery seen from the jetty. Two little pink dots in the window. I think those are your flowers.'
+  },
+  {
+    title:'A place for you',
+    ask:'We’re putting the long table back out in the lane. Everyone has brought a dish. Will you bring a last bunch of ivory lilies?',
+    thanks:'The baker brought extra stools, Fern hung the drawings, and the little painter made place cards. Yours says “the one who grew everything”.'
+  }
+]
+function storyFor(id){
+  const [kind,number]=id.split('.')
+  const chapter=Number(number)%postcardCount
+  return chapter>=3?{...neighbourhood[kind],...laterLetters[chapter-3]}:neighbourhood[kind]
+}
+const storyTitle=id=>storyFor(id).title
+function postcardAlbum(index=0){
+  const album=s.stories.album
+  const {id,recipe}=commission(index)
+  const story=storyFor(id)
+  openPanel('Postcards · '+(index+1)+' of '+album.length)
+  panel.append(storyCard(id,recipe,album[index]))
+  paragraph(story.title+' · '+story.from,'sub')
+  paragraph(story.thanks,'letter')
+  const nav=row()
+  button('Previous',()=>postcardAlbum(index-1),nav).disabled=index===0
+  button('Next',()=>postcardAlbum(index+1),nav).disabled=index+1===album.length
+  button('Neighbourhood',storyBook)
+}
+const storyReplies=()=>[s.stories.picnic,s.stories.market,s.stories.latest].filter(Boolean)
+function newStoryMail(){
+  return storyReplies().some(item=>!item.read)||storyOrders(s).some(item=>!item.seen)
+}
+function storyMail(){
+  for(const item of storyOrders(s))button(storyTitle(item.id)+(item.seen?'':' · New'),()=>requestLetter(item))
+  for(const reply of storyReplies())button('From '+neighbourhood[storyKind(reply.id)].from+' · '+storyTitle(reply.id)+(reply.read?'':' · New'),()=>replyLetter(reply))
+}
+function storyButton(){
+  const b=button('Neighbourhood',storyBook)
+  if(newStoryMail()){
+    const tag=document.createElement('small')
+    b.setAttribute('aria-description','New mail')
+    tag.setAttribute('aria-hidden','true');tag.textContent='New mail';tag.className='mail-tag';b.append(tag)
+  }
+}
+function storyBook(){
+  openPanel('Neighbourhood')
+  const requests=storyOrders(s)
+  paragraph('Orders wait for you. Come back whenever you like.','sub')
+  for(const item of requests){
+    const b=button(storyTitle(item.id),()=>requestLetter(item))
+    const note=document.createElement('small')
+    note.setAttribute('aria-hidden','true')
+    note.textContent=item.recipe===null?neighbourhood[item.id].reward:orders[item.recipe][0]+' · '+(orders[item.recipe][2]+item.bonus)+' coins'
+    b.setAttribute('aria-description',note.textContent)
+    b.className='order'
+    b.append(note)
+  }
+  if(!s.pressed.every(Boolean)){
+    const missing=orders.filter((_,i)=>!s.pressed[i]).map(order=>order[0])
+    paragraph('Lakeside picnic · Sell one of each bouquet. Still to press — '+missing.join(', ')+'.','notice')
+    button('See bouquet recipes',orderBook)
+  }
+  if(!s.discoveries[1])paragraph('Evening market · Earn '+(milestones[1]-s.earned)+' more coins to light the path.','sub')
+  if(!s.discoveries[2])paragraph('Neighbourhood orders begin when the koi arrive at '+milestones[2]+' lifetime coins.','sub')
+  else{
+    const count=s.stories.album.length
+    paragraph('Neighbourhood orders filled · '+s.stories.completed,'sub')
+    if(count)button('Postcards · '+count+' of '+postcardCount,()=>postcardAlbum(count-1))
+    if(count===postcardCount)paragraph('Your album is full. Revisit favourite requests for the same tips.','sub')
+    else paragraph('Each new delivery adds a postcard to your album.','sub')
+  }
+  for(const reply of storyReplies()){
+    const label=reply.id==='market'?'Change lantern glass':reply.id==='picnic'?'Picnic vase':'Latest thank-you'
+    button(label+(reply.read?'':' · New'),()=>replyLetter(reply))
+  }
+  button('Back to florist',()=>shop())
+}
+function requestLetter(item){
+  if(!item.seen){
+    if(!command('SEE_REQUEST',{id:item.id}))return
+    item=storyOrders(s).find(entry=>entry.id===item.id)
+  }
+  const kind=storyKind(item.id),story=storyFor(item.id)
+  openPanel(story.title)
+  panel.append(storyCard(kind,item.recipe??3))
+  paragraph(story.ask+'\n\n— '+story.from,'letter')
+  const specific=item.recipe!==null
+  if(specific){
+    const [name,,price]=orders[item.recipe]
+    paragraph(name+' · '+price+' coins + '+item.bonus+' tip','notice')
+  }else paragraph('Send any bouquet for its usual price. Your gift will be '+story.reward.toLowerCase()+'.','notice')
+  button(specific?'Wrap '+orders[item.recipe][0]:'Choose a bouquet',()=>{
+    if(specific)wrapMenu(item.recipe,undefined,item)
+    else orderBook(item)
+  }).className='primary'
+  button('All requests',storyBook)
+}
+function replyLetter(reply){
+  if(!reply.read&&!command('READ_STORY',{id:reply.id}))return
+  const kind=storyKind(reply.id),story=storyFor(reply.id)
+  openPanel('From '+story.from)
+  panel.append(storyCard(kind,reply.recipe,reply.paper))
+  const shades=['Crimson','Blush','Ivory','Crimson, blush and ivory']
+  paragraph(shades[reply.recipe]+' lilies · '+papers[reply.paper][0]+' paper','sub')
+  paragraph(story.thanks+'\n\n— '+story.from,'letter')
+  if(story.gift)paragraph(story.gift,'notice')
+  if(kind==='market'){
+    const choices=row(),finishes=['Amber','Rose','Mist']
+    finishes.forEach((name,finish)=>{
+      const b=button(name,()=>{
+        if(finish===s.stories.lantern||!command('LANTERN',{finish}))return
+        replyLetter(s.stories.market)
+      },choices)
+      b.setAttribute('aria-pressed',String(finish===s.stories.lantern))
+      if(finish===s.stories.lantern)b.classList.add('active')
+    })
+  }
+  if(kind==='picnic')button('Decorate my cottage',()=>plan('Decor'))
+  button('Neighbourhood',storyBook)
+  button('Back to mailbox',mail)
+}
+function delivered(item,coins){
+  gardenOrder=null
+  const reply=storyReplies().find(entry=>entry.id===item.id)
+  openPanel('Flowers delivered')
+  panel.append(storyCard(storyKind(item.id),reply.recipe,reply.paper))
+  paragraph(storyTitle(item.id)+' · +'+coins+' coins','notice')
+  paragraph('A reply just arrived at your mailbox.')
+  button('Read reply',()=>replyLetter(reply)).className='primary'
+  button('Neighbourhood',storyBook)
+}
+
+</script>
+<script>
+'use strict'
+const toolGroups={
+  Rooms:['Add room','Draw room','More','Extend floor','Partition','Door','Window','Balcony','Erase','Solid wall','Open passage'],
+  Decor:[...furniture,'Rose rug','Green rug','Blue rug','Store','Lift rug'],
+  Garden:['Path','Hedge','Red lily','Lantern','Pond','Tree','Bench','Pink lily','Grass'],
+  Paint:['Oak','Walnut','Ash','Birch']
+}
+const toolHints={
+  'Add room':'Tap + Add room to preview. Save spends coins.',
+  'Draw room':'Drag between opposite corners on empty land.',
+  'Extend floor':'Drag next to a room to grow it without adding walls.',
+  Partition:'Drag along an edge, then add a door.',
+  Door:'Tap an edge. A gold step leads outside.',
+  Window:'Tap a wall to set a window. Windows block walking.',
+  Balcony:'Drag beside your home for a deck with a door.',
+  Erase:'Drag to lift tiles and store their furnishings.',
+  'Solid wall':'Tap an edge to close the opening.',
+  'Open passage':'Tap a shared edge to remove the wall.',
+  Garden:'Drag to paint. The six growing plots stay protected.',
+  Decor:'Tap a tile to place. Tap furniture to pick it up, then tap an empty spot.',
+  Paint:'Drag across indoor tiles to stain the floor.'
+}
+const edgeTools=['Open passage','Solid wall','Window','Door','Partition']
+const copyPlan=p=>JSON.parse(JSON.stringify(p))
+const draftKey='lilies.builder.v1'
+function plan(first='Rooms'){
+  const L=Layout
+  const baseRevision=s.designRevision??0
+  const snapshot=()=>({design:copyPlan(s.design),exterior:{...s.exterior}})
+  const original=snapshot()
+  let draft=copyPlan(original),tab=first==='House'?'Rooms':first,tool=toolGroups[tab][0]
+  let undo=[],redo=[],proposal=null,selection=[],picked=-1,more=false,conflict=false
+  let pointer=null,pinch=null,pan=false,highlight=null,note='',storageNote='',disposed=false
+  const pointers=new Map()
+  const changed=()=>JSON.stringify(original)!==JSON.stringify(draft)
+  const quote=()=>L.quoteDesign(s,draft)
+  const readOnly=()=>typeof locked!=='undefined'&&locked
+  function discard(){
+    if(readOnly())return
+    try{localStorage.removeItem(draftKey)}catch{}
+  }
+  function cache(){
+    if(disposed||conflict||readOnly()||recovered)return
+    if(!changed()){discard();return}
+    try{
+      localStorage.setItem(draftKey,JSON.stringify({baseRevision,draft,tab,tool}))
+      storageNote=''
+    }catch{storageNote='This draft cannot be backed up. Keep this tab open.'}
+  }
+  let recovered
+  try{
+    const data=JSON.parse(localStorage.getItem(draftKey))
+    if(L.structured(data?.draft?.design)&&['roof','siding','door'].every(k=>[0,1,2,3].includes(data.draft.exterior?.[k])))recovered=data
+  }catch{}
+  openPanel('Build',`
+    <div id="history"></div>
+    <section class="board">
+      <div class="drawing"><canvas id="paper" width="700" height="540" tabindex="0" aria-label="Plan. Arrow keys move. R turns the selected edge. Space places the selected tool."></canvas><div id="handles"></div></div>
+      <div id="viewTools"></div>
+    </section>
+    <section class="palette">
+      <div id="tabs"></div><div id="help"></div>
+      <div class="shelf"><div id="options"></div><div id="brushes"></div><div id="colours"></div></div>
+    </section>
+    <section class="controls"><div id="advice" aria-live="polite"></div><button id="locate">Show me</button>
+      <strong id="quote"></strong><div id="commit"></div></section>`)
+  dialog.classList.add('building')
+  const paper=$('#paper'),tip=$('#advice'),handles=$('#handles')
+  const view={x:9,y:7.5,scale:36,width:700,height:540}
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
+  const occupied=p=>p.floor.flatMap((v,i)=>v?[i]:[])
+  const rectCells=q=>L.rectangle(L.index(q.x,q.y),L.index(q.right,q.bottom))
+  const dims=q=>[q.right-q.x+1,q.bottom-q.y+1]
+  const money=q=>q.total>0?'Save · '+q.total+' coins':q.total<0?'Save · +'+(-q.total)+' coins':'Save'
+  function fit(all=false){
+    const box=paper.getBoundingClientRect()
+    view.width=paper.width=Math.max(1,Math.round(box.width))
+    view.height=paper.height=Math.max(1,Math.round(box.height))
+    const cells=occupied(draft.design)
+    const q=all||tab==='Garden'||!cells.length?{x:0,y:0,right:17,bottom:14}:L.bounds(cells)
+    const [width,height]=dims(q)
+    view.x=q.x+width/2;view.y=q.y+height/2
+    const pad=all||tab==='Garden'?1:view.height<225?2:4
+    view.scale=Math.min(52,view.width/(width+pad),view.height/(height+pad))
+  }
+  const px=x=>(x-view.x)*view.scale+view.width/2
+  const py=y=>(y-view.y)*view.scale+view.height/2
+  const score=()=>L.propose(draft.design,4,3)||L.propose(draft.design,3,2)||L.propose(draft.design,2,2)
+  let suggested=null
+  function record(before,previous=null){
+    if(JSON.stringify(before)===JSON.stringify(draft))return
+    undo.push({draft:before,proposal:previous})
+    if(undo.length>60)undo.shift()
+    redo=[];cache()
+  }
+  function change(fn){
+    const before=copyPlan(draft)
+    fn();record(before);refresh()
+  }
+  function clearSelection(){proposal=null;selection=[];picked=-1;note='';highlight=null}
+  function history(from,to){
+    if(!from.length||pointer||conflict)return
+    to.push({draft,proposal})
+    const step=from.pop()
+    clearSelection()
+    draft=step.draft
+    if(tab==='Rooms'&&step.proposal){
+      proposal=step.proposal;tool='Add room';more=false;pan=false
+      $('.shelf').scrollTop=0
+    }
+    fit();cache();refresh()
+  }
+  const back=button('Undo',()=>history(undo,redo),$('#history'))
+  const forward=button('Redo',()=>history(redo,undo),$('#history'))
+  button('Cancel',()=>{
+    if((changed()||recovered)&&!confirm('Discard your unfinished design? Your saved world stays untouched.'))return
+    discard();disposed=true;dialog.close()
+  },$('#history'))
+  const apply=button('Save',()=>{
+    if(disposed||pointer||conflict||readOnly()||recovered)return
+    const q=quote()
+    if(q.baseDesignRevision!==baseRevision){conflict=true;render();return}
+    if(q.errors.length||q.total>s.coins||!changed())return
+    const next={...s,design:copyPlan(draft.design),exterior:{...draft.exterior},owned:q.owned,coins:s.coins-q.total,designRevision:baseRevision+1}
+    if(next.inside&&L.blocked(next.design,next.x,next.y))[next.x,next.y]=L.point(L.entrance(next.design))
+    s=next
+    if(!save()){storageNote='Save failed. Your draft is still here.';render();return}
+    disposed=true;discard();paintWorld();reset();dialog.close();hint('Design saved')
+  },$('#commit'))
+  const panButton=button('Pan',()=>{pan=!pan;render()},$('#viewTools'))
+  for(const [label,factor] of [['−',.75],['+',1.34]]){
+    const b=button(label,()=>{view.scale=clamp(view.scale*factor,8,90);render()},$('#viewTools'))
+    b.setAttribute?.('aria-label',factor<1?'Zoom out':'Zoom in')
+  }
+  button('Fit',()=>{fit();render()},$('#viewTools'))
+  button('Full lot',()=>{fit(true);render()},$('#viewTools'))
+  function focus(i){
+    if(i<0||i===undefined)return
+    view.x=i%18+.5;view.y=Math.floor(i/18)+.5;view.scale=Math.max(40,view.scale)
+  }
+  $('#locate').onclick=()=>{
+    const err=quote().errors[0]
+    if(!err)return
+    if(tab==='Garden')choose('Rooms')
+    focus(err.edge===undefined?err.cell:L.ends(err.edge).find(i=>draft.design.floor[i]))
+    if(err.message.includes('door'))tool='Door'
+    refresh()
+  }
+  function placePreview(q,base,remember=true){
+    if(!q){note='Try another side or draw a smaller room.';render();return false}
+    const next=copyPlan(base)
+    if(!L.add(next.design,q)){note='Keep new tiles clear of the existing room.';render();return false}
+    const prior=draft,previous=proposal
+    draft=next;proposal={rect:q,base};selection=[];note=''
+    if(remember)record(prior,previous)
+    return true
+  }
+  function addRoom(){
+    pan=false
+    if(placePreview(suggested,copyPlan(draft))){more=false;$('.shelf').scrollTop=0;fit();refresh()}
+  }
+  function choose(category,brush=toolGroups[category][0]){
+    if(pointer)return
+    const switchYard=(tab==='Garden')!==(category==='Garden')
+    tab=category;tool=brush;clearSelection();more=false;pan=false
+    $('.shelf').scrollTop=0
+    if(switchYard)fit()
+    refresh()
+  }
+  function options(){
+    const parent=$('#options')
+    parent.innerHTML=''
+    parent.classList.toggle('sizing',!!proposal)
+    if(recovered){
+      button('Resume',()=>{
+        conflict=recovered.baseRevision!==baseRevision
+        draft=recovered.draft
+        const t=Object.hasOwn(toolGroups,recovered.tab)?recovered.tab:'Rooms'
+        const brush=toolGroups[t].includes(recovered.tool)?recovered.tool:toolGroups[t][0]
+        recovered=null;choose(t,brush);fit();render()
+      },parent)
+      button('Discard',()=>{discard();recovered=null;refresh()},parent)
+      return
+    }
+    if(conflict)return
+    if(proposal){
+      const {rect,base}=proposal
+      const [width,height]=dims(rect)
+      for(const [name,size] of [['Width',width],['Depth',height]]){
+        const line=document.createElement('div');line.className='stepper';parent.append(line)
+        const label=document.createElement('span');label.textContent=name+' '+size;line.append(label)
+        for(const d of [-1,1]){
+          const el=button(d<0?'−':'+',()=>{
+            const q=L.propose(base.design,width+(name==='Width'?d:0),height+(name==='Depth'?d:0),rect.side)
+            if(placePreview(q,base)){fit();refresh()}
+          },line)
+          el.setAttribute?.('aria-label',(d<0?'Decrease ':'Increase ')+name)
+        }
+      }
+      const side=document.createElement('select')
+      side.setAttribute?.('aria-label','Add on side')
+      side.innerHTML=['Above','Right','Below','Left'].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')
+      side.value=rect.side
+      side.onchange=()=>{
+        if(placePreview(L.propose(base.design,width,height,+side.value),base)){fit();refresh()}
+        else side.value=rect.side
+      }
+      parent.append(side)
+      button('Done sizing',()=>{clearSelection();refresh()},parent)
+    }
+    if(picked>=0)button('Store selected',()=>change(()=>{draft.design.items[picked]=-1;picked=-1}),parent)
+    if(tab==='Rooms'&&more){
+      paragraphIn(parent,'Start from scratch in this draft. Keep the garden and all owned furniture.')
+      button('New floor plan',()=>change(()=>{
+        const yard=draft.design.yard
+        draft.design=L.blank();draft.design.yard=yard
+        clearSelection();tool='Draw room';more=false;fit()
+      }),parent)
+    }
+    if(tab==='Garden')button('Clear garden',()=>change(()=>draft.design.yard.fill(0)),parent)
+  }
+  function paragraphIn(parent,text){
+    const p=document.createElement('p');p.textContent=text;parent.append(p)
+  }
+  function refresh(){
+    suggested=tab==='Rooms'&&!proposal&&tool==='Add room'?score():null
+    const tabs=$('#tabs'),brushes=$('#brushes'),paints=$('#colours')
+    tabs.innerHTML=brushes.innerHTML=paints.innerHTML=''
+    options()
+    if(recovered||conflict){render();return}
+    for(const name of Object.keys(toolGroups)){
+      const b=button(name,()=>choose(name),tabs)
+      b.classList.toggle('active',tab===name)
+      b.setAttribute?.('aria-pressed',String(tab===name))
+    }
+    const owned=quote().owned
+    for(const name of toolGroups[tab]){
+      const k=extras.indexOf(name)
+      const b=button((name==='More'?'New plan':name)+(k>=0&&!owned[k]?' · 30':''),()=>{
+        if(name==='More'){clearSelection();more=!more;$('.shelf').scrollTop=0;refresh();return}
+        choose(tab,name)
+        if(name==='Add room')addRoom()
+      },brushes)
+      b.classList.toggle('active',name===tool)
+      b.setAttribute?.('aria-pressed',String(name===tool))
+      if(tab==='Decor'&&furniture.includes(name)){
+        const sample=surface(40,38);c=sample.getContext('2d');icon(name,20,33);b.prepend(sample)
+      }
+      if(tab==='Garden'){
+        const sample=surface(36,36),p=L.blank();c=sample.getContext('2d')
+        p.yard[0]=(toolGroups.Garden.indexOf(name)+1)%9
+        paintYard(p,0,0,36,false);b.prepend(sample)
+      }
+    }
+    if(tab==='Paint'){
+      const preview=surface(164,141)
+      preview.className='preview';paints.append(preview)
+      c=preview.getContext('2d');c.setTransform(1,0,0,1,-294,-39)
+      r(294,39,164,141,'#94b960');cottage(draft.exterior,draft.design)
+      for(const key of ['wall','roof','siding','door']){
+        const label=document.createElement('label'),select=document.createElement('select')
+        label.textContent=key==='wall'?'Wall trim':key[0].toUpperCase()+key.slice(1)
+        select.innerHTML=paintNames[key].map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')
+        select.value=key==='wall'?draft.design.trim:draft.exterior[key]
+        select.onchange=()=>change(()=>{if(key==='wall')draft.design.trim=+select.value;else draft.exterior[key]=+select.value})
+        label.append(select);paints.append(label)
+      }
+    }
+    render()
+  }
+  function edgeMark(e,color){
+    const v=e>=L.vertical,k=v?e-L.vertical:e,stride=v?19:18
+    const x=k%stride*36,y=Math.floor(k/stride)*36
+    for(let n=0;n<36;n+=6)r(x+(v?-3:n),y+(v?n:-3),v?6:4,v?4:6,color)
+  }
+  function render(){
+    const q=quote(),err=q.errors[0],p=draft.design
+    c=paper.getContext('2d');seed=221
+    c.setTransform(1,0,0,1,0,0);r(0,0,paper.width,paper.height,'#334f45')
+    c.setTransform(view.scale/36,0,0,view.scale/36,px(0),py(0))
+    if(tab==='Garden')paintYard(p,0,0,36,true)
+    else paintDesign(p,0,0,true)
+    handles.innerHTML=''
+    if(tab!=='Garden'&&proposal){
+      const {x,y,right,bottom}=proposal.rect
+      for(const i of rectCells(proposal.rect)){
+        const u=i%18*36,v=Math.floor(i/18)*36
+        for(let j=4;j<34;j+=7)for(let k=2;k<34;k++)r(u+k,v+2+(k+j)%31,1,1,'#fff5cf99')
+      }
+      for(const a of [x,right+1])for(const b of [y,bottom+1]){
+        oval(a*36,b*36,7,7,ink);oval(a*36,b*36,5,5,milk)
+      }
+    }
+    if(suggested&&!changed()&&!more&&!pointer&&!pan&&!recovered&&!conflict&&!selection.length){
+      const {x,y,right,bottom}=suggested
+      const b=button('+ Add room',addRoom,handles)
+      if(b.style){
+        b.style.left=clamp(px((x+right+1)/2),65,view.width-65)+'px'
+        b.style.top=clamp(py((y+bottom+1)/2),24,view.height-24)+'px'
+      }
+    }
+    for(const i of selection)r(i%18*36,Math.floor(i/18)*36,36,36,'#ffdc7b59')
+    if(highlight&&edgeTools.includes(tool))edgeMark(L.edge(highlight.i,highlight.d),milk)
+    if(highlight&&!edgeTools.includes(tool))r(highlight.i%18*36,Math.floor(highlight.i/18)*36,36,36,'#ffdc7b59')
+    if(err&&tab!=='Garden'){
+      if(err.edge!==undefined)edgeMark(err.edge,'#ffda80')
+      else if(err.cell>=0)r(err.cell%18*36,Math.floor(err.cell/18)*36,36,36,'#ff706699')
+    }
+    $('#help').textContent=recovered?'Resume your unfinished plan?':pan?'Drag the plan. Tap Pan to finish.':
+      proposal?'Use − and + to resize, or drag the corners.':tool==='Add room'&&changed()?'Tap Add room for another room, or save your plan.':picked>=0?'Tap a free tile to move this piece.':toolHints[tool]||toolHints[tab]
+    const balance=s.coins-q.total
+    $('#quote').textContent=balance<0?(-balance)+' coins short':balance+' coins left'
+    tip.textContent=storageNote||(conflict?'The saved house changed. This draft is view-only.':readOnly()?'Saving is unavailable.':note||
+      err?.message||(proposal?dims(proposal.rect).join(' × ')+' tiles':L.area(p)+' tiles · 30 free, then 3 coins each'))
+    $('#locate').hidden=!err||!(err.cell>=0||err.edge>=0)
+    apply.textContent=money(q)
+    apply.disabled=!!(pointer||err||conflict||recovered||readOnly()||balance<0||!changed())
+    back.disabled=!undo.length||!!pointer;forward.disabled=!redo.length||!!pointer
+    panButton.classList.toggle('active',pan)
+  }
+  function hit(e){
+    const rect=paper.getBoundingClientRect()
+    const u=e.clientX-rect.left,v=e.clientY-rect.top
+    const x=clamp((u-px(0))/view.scale,0,17.999),y=clamp((v-py(0))/view.scale,0,14.999)
+    const i=L.index(Math.floor(x),Math.floor(y))
+    const distances=[y%1,1-x%1,1-y%1,x%1]
+    if(edgeTools.includes(tool)){
+      L.sides(i).forEach(([,j],d)=>{if(!draft.design.floor[i]&&!draft.design.floor[j])distances[d]+=2})
+    }
+    return {i,d:distances.indexOf(Math.min(...distances)),u,v,x:Math.floor(x),y:Math.floor(y)}
+  }
+  function paint(p,a,b){
+    const cells=L.rectangle(a.i,b.i)
+    note=''
+    if(tab==='Garden'){
+      for(const i of cells){
+        if(L.reserved(i))note='The growing beds stay here.'
+        else p.yard[i]=(toolGroups.Garden.indexOf(tool)+1)%9
+      }
+    }else if(tab==='Decor'){
+      const i=b.i
+      if(!p.floor[i]){note='Choose an indoor tile.';return}
+      if(tool==='Store')p.items[i]=-1
+      else if(tool==='Lift rug')p.rugs[i]=0
+      else if(!furniture.includes(tool))p.rugs[i]=toolGroups.Decor.indexOf(tool)-furniture.length+1
+      else if(p.items[i]!==-1){selection=[i];return}
+      else if(picked>=0){p.items[i]=p.items[picked];p.items[picked]=-1}
+      else p.items[i]=furniture.indexOf(tool)
+    }else if(tab==='Paint'){
+      for(const i of cells)if(p.floor[i]&&p.floor[i]!==5)p.floor[i]=toolGroups.Paint.indexOf(tool)+1
+    }else if(tool==='Erase'){
+      const count=cells.filter(i=>p.items[i]!==-1).length
+      if(count)note='Stored pieces · '+count+'. Undo to restore.'
+      for(const i of cells)L.clear(p,i)
+    }else if(edgeTools.includes(tool)){
+      const stop=tool==='Partition'?(a.d%2?L.index(a.x,b.y):L.index(b.x,a.y)):a.i
+      for(const i of L.rectangle(a.i,stop)){
+        const edge=L.edge(i,a.d)
+        if(!L.ends(edge).some(j=>p.floor[j])){note='Tap closer to a wall.';continue}
+        p.edges[edge]=tool==='Partition'?1:edgeTools.indexOf(tool)
+      }
+    }else if(tool==='Extend floor'){
+      L.extend(p,cells.filter(i=>!p.floor[i]),1,false)
+    }else if(cells.some(i=>p.floor[i])){
+      if(cells.length===1){
+        selection=L.roomAt(p,a.i)
+        const q=L.bounds(selection)
+        note=rectCells(q).length===selection.length?dims(q).join(' × ')+' room. Extend or erase to resize.':'Use Extend floor or Erase to reshape.'
+      }else note='Draw beside the existing room.'
+    }else{
+      L.add(p,{...L.bounds(cells),side:0},tool==='Balcony'?5:1)
+    }
+  }
+  function begin(a){
+    const before=copyPlan(draft)
+    pointer={a,before,prior:proposal,x:view.x,y:view.y,pan}
+    if(pan)return
+    if(edgeTools.includes(tool)&&view.scale<31){
+      focus(a.i);pointer=null;note='Zoomed in. Tap the edge again.';render();return
+    }
+    selection=[];note=''
+    if(proposal){
+      const q=proposal.rect
+      const hx=[q.x,q.right+1].find(x=>Math.abs(px(x)-a.u)<=22)
+      const hy=[q.y,q.bottom+1].find(y=>Math.abs(py(y)-a.v)<=22)
+      if(hx!==undefined&&hy!==undefined)pointer.corner={x:hx===q.x?q.right:q.x,y:hy===q.y?q.bottom:q.y}
+      else if(rectCells(q).includes(a.i))pointer.move=true
+      else proposal=null
+    }
+    stroke(a)
+  }
+  function stroke(at){
+    const {a,before,prior,corner,move}=pointer
+    if(pointer.pan){
+      view.x=pointer.x-(at.u-a.u)/view.scale;view.y=pointer.y-(at.v-a.v)/view.scale
+    }else if(move||corner){
+      const q={...prior.rect}
+      if(corner){
+        const x=clamp(Math.round((at.u-px(0))/view.scale)-(corner.x===q.x?1:0),0,17)
+        const y=clamp(Math.round((at.v-py(0))/view.scale)-(corner.y===q.y?1:0),0,14)
+        Object.assign(q,L.bounds([L.index(x,y),L.index(corner.x,corner.y)]))
+      }else{
+        const dx=clamp(at.x-a.x,-q.x,17-q.right),dy=clamp(at.y-a.y,-q.y,14-q.bottom)
+        q.x+=dx;q.right+=dx;q.y+=dy;q.bottom+=dy
+      }
+      placePreview(q,prior.base,false)
+    }else{
+      draft=copyPlan(before);selection=[];highlight=at
+      paint(draft.design,a,at)
+      if(!note&&tab==='Rooms'&&!edgeTools.includes(tool))note=dims(L.bounds([a.i,at.i])).join(' × ')+' tiles'
+    }
+    render()
+  }
+  function finishStroke(){
+    const {before,prior}=pointer
+    pointer=null;highlight=null
+    if(tab==='Decor')picked=selection[0]??-1
+    record(before,prior);refresh()
+  }
+  function interrupt(){
+    if(pointer){draft=pointer.before;proposal=pointer.prior;pointer=null}
+    note='';highlight=null
+  }
+  function pair(){
+    const [a,b]=pointers.values()
+    return {u:(a.u+b.u)/2,v:(a.v+b.v)/2,d:Math.max(1,Math.hypot(a.u-b.u,a.v-b.v))}
+  }
+  paper.onpointerdown=e=>{
+    if(recovered||conflict)return
+    paper.setPointerCapture(e.pointerId)
+    const a=hit(e)
+    pointers.set(e.pointerId,a)
+    if(pointers.size===1)begin(a)
+    else{
+      interrupt()
+      pinch={...pair(),...view};render()
+    }
+  }
+  paper.onpointermove=e=>{
+    if(!pointers.has(e.pointerId)){
+      if(!pointer&&e.pointerType==='mouse'&&edgeTools.includes(tool)){highlight=hit(e);render()}
+      return
+    }
+    const a=hit(e)
+    pointers.set(e.pointerId,a)
+    if(pinch&&pointers.size>1){
+      const b=pair()
+      view.scale=clamp(pinch.scale*b.d/pinch.d,8,90)
+      view.x=pinch.x+(pinch.u-view.width/2)/pinch.scale-(b.u-view.width/2)/view.scale
+      view.y=pinch.y+(pinch.v-view.height/2)/pinch.scale-(b.v-view.height/2)/view.scale
+      render()
+    }else if(pointer)stroke(a)
+  }
+  paper.onpointerup=e=>{
+    if(!pointers.delete(e.pointerId))return
+    if(!pointers.size)pinch=null
+    if(pointer){stroke(hit(e));finishStroke()}
+  }
+  function cancelGesture(){
+    pointers.clear();pinch=null;interrupt();render()
+  }
+  paper.onpointercancel=cancelGesture
+  paper.onlostpointercapture=e=>{if(pointers.has(e.pointerId))cancelGesture()}
+  let cursor={i:134,d:0}
+  paper.onkeydown=e=>{
+    if(recovered||conflict||pointer)return
+    const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key)
+    if(d>=0){const j=L.sides(cursor.i)[d][1];if(j>=0)cursor.i=j}
+    else if(e.key.toLowerCase()==='r')cursor.d=(cursor.d+1)%4
+    else if(e.key===' '||e.key==='Enter'){
+      const a={...cursor,x:cursor.i%18,y:Math.floor(cursor.i/18)}
+      proposal=null;begin(a);if(pointer)finishStroke()
+    }else return
+    e.preventDefault();highlight=cursor;focus(cursor.i);render()
+  }
+  function resizePlan(){interrupt();pointers.clear();pinch=null;fit();render()}
+  function hide(){pointers.clear();pinch=null;interrupt();if(!recovered)cache()}
+  function onStorage(e){
+    if(typeof key==='undefined'||e.key!==key||!e.newValue)return
+    try{if(JSON.parse(e.newValue).designRevision!==baseRevision){interrupt();conflict=true;refresh()}}catch{}
+  }
+  const listeners={resize:resizePlan,pagehide:hide,storage:onStorage}
+  for(const [name,fn] of Object.entries(listeners))window.addEventListener?.(name,fn)
+  dialog.refreshDesign=()=>{if(!pointer)render()}
+  dialog.onclose=()=>{
+    hide()
+    for(const [name,fn] of Object.entries(listeners))window.removeEventListener?.(name,fn)
+    dialog.classList.remove('building');dialog.refreshDesign=null;dialog.onclose=null
+  }
+  fit();refresh()
+}
+
+</script>
+<script>
+'use strict'
+const $=selector=>document.querySelector(selector)
+const world=$('#world'),dialog=$('dialog'),panel=$('#panel')
+const copy=value=>JSON.parse(JSON.stringify(value))
+const storageMessage='Your garden lives in this browser. Back it up in Settings.'
+let opened
+try{opened=load(localStorage)}catch{opened={status:'inaccessible'}}
+let s=opened.state||start(),confirmed=copy(s),locked=!opened.state
+let repairing=false,writer=true,releaseWriter,serial=0,commandNotice=false
+let hasStoryMail=false
+let cat,camX,camY,target=null,keys=new Set(),dirty=false,lastSave=0
+let last=0,lastReport=-1,facing='down',pose='',poseUntil=0,walkBeat=0
+let audio,timer,nearby='',arrivalEarnings=0,elapsedAway=0,refreshPage=null
+const motionOff=()=>s.reduce||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+function warn(message){
+  locked=true
+  $('#warning').textContent=message+' · Save options'
+}
+function save(){
+  if(!writer||locked){s=copy(confirmed);return false}
+  try{
+    if(repairing){
+      replaceSave(localStorage,s,null)
+      repairing=false;opened={status:'valid',state:s}
+      $('#warning').textContent=''
+    }else persist(localStorage,s)
+    confirmed=copy(s)
+    hasStoryMail=newStoryMail()
+    dirty=false
+    return true
+  }catch(error){
+    s=copy(confirmed)
+    warn(error.code==='stale'?'Another tab changed this world. Reload to continue.':'Saving paused. Your last confirmed world is protected.')
+    return false
+  }
+}
+function command(type,payload={}){
+  if(locked||!writer){recovery();return false}
+  const now=Date.now()
+  const result=transact(s,{id:now+'-'+s.revision+'-'+(++serial),type,payload,expectedRevision:s.revision},now)
+  if(!result.ok){hint('That action is no longer available.');return false}
+  s=result.state
+  if(!s.noticeSeen){s.noticeSeen=true;commandNotice=true}
+  if(!save()){recovery();return false}
+  $('#welcome').hidden=true
+  if(type==='DELIVER'||type==='LANTERN')paintWorld()
+  if(commandNotice){
+    commandNotice=false
+    $('#saveNote').hidden=false
+  }
+  return true
+}
+function claimWorld(){
+  if(!window.navigator?.locks?.request)return
+  writer=false
+  window.navigator.locks.request(key+'.writer',{ifAvailable:true},lock=>{
+    if(!lock){warn('This garden is open in another tab. Close it and reload here.');return}
+    writer=true;ready()
+    return new Promise(resolve=>{releaseWriter=resolve})
+  }).catch(()=>warn('Cannot secure this save. Try opening in your regular browser.'))
+}
+function tone(hz=600){
+  if(s.quiet||!window.AudioContext||!s.volume)return
+  try{
+    audio??=new AudioContext()
+    const o=audio.createOscillator(),g=audio.createGain()
+    o.frequency.value=hz
+    o.connect(g).connect(audio.destination)
+    g.gain.value=s.volume*.001
+    g.gain.exponentialRampToValueAtTime(.00001,audio.currentTime+.6)
+    o.start();o.stop(audio.currentTime+.61)
+  }catch{ /* Audio is optional. */ }
+}
+function hint(msg){
+  clearTimeout(timer)
+  $('output').textContent=msg
+  if(msg)timer=setTimeout(()=>hint(''),4000)
+}
+function thumbnail(type,size=26){
+  const a=surface(size,size)
+  c=a.getContext('2d')
+  icon(type,size/2,size/2)
+  a.setAttribute('aria-hidden','true')
+  return a
+}
+function update(){
+  updateLocation()
+  $('#sound').replaceChildren(thumbnail(s.quiet?'Muted':'Sound'))
+  $('#sound').setAttribute('aria-label',s.quiet?'Turn sound on':'Mute sound')
+}
+function reset(){
+  hasStoryMail=newStoryMail()
+  cat={x:s.x,y:s.y,act:'idle',until:last+5,turn:0}
+  for(const [dx,dy] of [[22,10],[-22,10],[0,-24],[0,24],[12,0],[-12,0]]){
+    if(!blocked(s.x+dx,s.y+dy,s.inside,s.design)){
+      cat.x+=dx;cat.y+=dy;break
+    }
+  }
+  camX=s.x;camY=s.y-(s.inside?42:10)
+  target=null;keys.clear();update()
+}
+function resize(){
+  const scale=Math.max(innerWidth/920,innerHeight/620,Math.min(innerWidth/550,innerHeight/350),Math.min(innerHeight/380,innerWidth/224))
+  world.width=Math.floor(innerWidth/scale)
+  world.height=Math.floor(innerHeight/scale)
+}
+onresize=resize;resize()
+const dist=(a,x,y)=>Math.hypot(a.x-x,a.y-y)
+function indoorPath(x,y){
+  const p=s.design,from=Layout.tile(s.x,s.y),queue=[from],previous=new Map([[from,-1]])
+  let closest=from,best=Infinity
+  for(const i of queue){
+    const [u,v]=Layout.point(i),d=Math.hypot(u-x,v-y)
+    if(d<best){closest=i;best=d}
+    for(const [edge,j] of Layout.sides(i)){
+      if(previous.has(j)||!Layout.passable(p,j)||!Layout.open(p,edge))continue
+      previous.set(j,i);queue.push(j)
+    }
+  }
+  const result=[]
+  if(!Layout.blocked(p,x,y))result.push([x,y])
+  if(closest!==from||!result.length)for(let i=closest;i>=0;i=previous.get(i))result.push(Layout.point(i))
+  return result
+}
+function pathTo(x,y){
+  if(s.inside)return indoorPath(x,y)
+  const queue=[[Math.round(s.x),Math.round(s.y),null]],seen=new Set()
+  let best=Infinity,end
+  for(let i=0;i<queue.length;i++){
+    const v=queue[i],[a,b]=v
+    const d=Math.hypot(a-x,b-y)
+    if(d<best){best=d;end=v}
+    if(d<5)break
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy){
+      const X=a+dx*7,Y=b+dy*7,id=X+Y*920
+      if(seen.has(id)||blocked(X,Y,false,s.design)||blocked(a+dx*3,b+dy*3,false,s.design))continue
+      seen.add(id);queue.push([X,Y,v])
+    }
+  }
+  const steps=[]
+  if(!blocked(x,y,false,s.design)&&best<8)steps.push([x,y])
+  while(end){steps.push(end);end=end[2]}
+  return steps
+}
+function walk(x,y,done){
+  $('#welcome').hidden=true
+  if(!s.moved){s.moved=true;hint('')}
+  target={steps:pathTo(x,y),done}
+}
+function visit(type,i){
+  if(dialog.open)dialog.close()
+  if(type==='Map')return mapMenu()
+  if(type==='Bag')return bag()
+  if(type==='Cat')return catMenu()
+  if(type==='Build')return plan()
+  if(type==='Florist')return shop()
+  if(type==='Cottage'&&s.inside)return transition()
+  if(s.inside)transition()
+  if(type==='Garden')walk(229,353,()=>garden(i))
+  if(type==='Mail')walk(736,304,mail)
+  if(type==='Cottage')walk(636,246,transition)
+  if(type==='Cart')walk(540,487,()=>shop())
+  if(type==='Lake')walk(280,208,()=>{
+    tone(392);hint(s.discoveries[2]?'A copper tail slips beneath the lily pads.':'A ripple slips between the lily pads.')
+  })
+}
+function transition(){
+  s.inside=!s.inside
+  if(s.inside)[s.x,s.y]=Layout.point(Layout.entrance(s.design))
+  else {s.x=636;s.y=251}
+  if(!save())return
+  reset();hint(s.inside?'Tap Build to decorate. The gold step leads outside.':'Cottage lane')
+}
+function napSpot(){
+  if(!s.inside||s.bond<9)return
+  const p=s.design
+  for(let e=0;e<p.edges.length;e++)if(p.edges[e]===2){
+    const i=Layout.ends(e).find(j=>Layout.passable(p,j))
+    if(i!==undefined)return Layout.point(i)
+  }
+  const bed=p.items.indexOf(4)
+  if(bed!==-1){
+    const spot=Layout.sides(bed).find(([,j])=>Layout.passable(p,j))
+    if(spot)return Layout.point(spot[1])
+  }
+}
+function move(a,x,y,d){
+  const k=Math.min(1,d/(dist(a,x,y)||1))
+  const X=a.x+(x-a.x)*k,Y=a.y+(y-a.y)*k
+  if(!blocked(X,Y,s.inside,s.design)){a.x=X;a.y=Y}
+  else if(!blocked(X,a.y,s.inside,s.design))a.x=X
+  else if(!blocked(a.x,Y,s.inside,s.design))a.y=Y
+}
+function tick(t,dt){
+  const dx=+keys.has('d')-keys.has('a'),dy=+keys.has('s')-keys.has('w')
+  const x=s.x,y=s.y
+  if(dx||dy){
+    $('#welcome').hidden=true
+    if(!s.moved){s.moved=true;hint('')}
+    target=null;move(s,x+dx*10,y+dy*10,dt*85)
+  }else if(target){
+    const v=target.steps.at(-1)
+    if(!v){
+      const fn=target.done;target=null;fn?.()
+      return false
+    }
+    move(s,v[0],v[1],dt*100)
+    if(dist(s,...v)<.1||x===s.x&&y===s.y)target.steps.pop()
+  }
+  if(x!==s.x||y!==s.y){
+    facing=Math.abs(s.x-x)>Math.abs(s.y-y)?(s.x>x?'right':'left'):(s.y>y?'down':'up')
+    walkBeat+=Math.hypot(s.x-x,s.y-y)
+    dirty=true;updateLocation()
+  }
+  if(dirty&&t-lastSave>.4){save();lastSave=t;dirty=false}
+  if(t>=cat.until){
+    if(s.follow&&s.name){
+      cat.act='follow'
+      if(dist(cat,s.x,s.y)>18)move(cat,s.x,s.y,dt*81)
+      if(dist(cat,s.x,s.y)>70){cat.x=s.x;cat.y=s.y}
+    }else{
+      cat.turn++
+      cat.act=['nap','idle','wander','stretch','wander'][cat.turn%5]
+      cat.until=t+(cat.act==='wander'?2:5)
+      if(cat.act==='nap'){
+        const spot=napSpot()
+        if(spot){cat.x=spot[0];cat.y=spot[1]}
+      }
+      cat.X=s.x+Math.cos(cat.turn*2)*24
+      cat.Y=s.y+Math.sin(cat.turn)*10
+    }
+  }
+  if(cat.act==='wander')move(cat,cat.X,cat.Y,dt*14)
+  if(cat.act==='stretch'&&cat.until-t<3)cat.act='idle'
+  return x!==s.x||y!==s.y
+}
+function updateLocation(){
+  $('#locationName').textContent=s.inside?(s.design.floor[Layout.tile(s.x,s.y)]===5?'Balcony':'My cottage'):
+    s.y<232&&s.x<340?'Moonlit Lake':s.x<325?'Lily garden':s.y>420?'Flower market':s.x>560?'Cottage lane':'Lily Clearing'
+}
+function flush(){keys.clear();if(dirty&&writer&&!locked)save()}
+onblur=flush
+onpagehide=()=>{flush();if(releaseWriter){writer=false;releaseWriter()}}
+window.addEventListener?.('pageshow',e=>{if(e.persisted)location.reload()})
+document.onvisibilitychange=()=>{if(document.hidden)flush();else if(writer&&!locked&&!repairing)welcomeBack()}
+const keyMap={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}
+onkeyup=e=>keys.delete(keyMap[e.key.toLowerCase()]||e.key.toLowerCase())
+onkeydown=e=>{
+  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
+  const k=e.key.toLowerCase()
+  if(keyMap[k]||['w','a','s','d'].includes(k)){keys.add(keyMap[k]||k);e.preventDefault()}
+  else if(!e.repeat){
+    if(k==='escape')settings()
+    if(k==='e')visit(contextAction()||'Map')
+    if(k==='i')visit('Bag')
+    if(k==='b')visit('Build')
+    if(k==='m')mapMenu()
+  }
+}
+function contextAction(){
+  if(s.inside&&Layout.tile(s.x,s.y)===Layout.entrance(s.design))return 'Cottage'
+  if(!s.inside){
+    if(dist(s,540,467)<38)return 'Florist'
+    if(dist(s,742,292)<38)return 'Mail'
+    if(dist(s,636,240)<38)return 'Cottage'
+    if(dist(s,230,321)<70)return 'Garden'
+    if(dist(s,396,300)<32)return 'Map'
+  }
+  if(dist(s,cat.x,cat.y)<38)return 'Cat'
+  return ''
+}
+function updateContext(){
+  const action=target||keys.size?'':contextAction()
+  const label=({Cat:s.name?'Visit '+s.name:'Say hello',Cottage:s.inside?'Leave cottage':'Enter cottage',
+    Garden:'Tend lilies',Florist:'Open cart',Mail:'Read mail',Map:'Read signpost'})[action]||''
+  const b=$('#nearby')
+  if(nearby!==label){b.textContent=label;b.hidden=!label;b.onclick=()=>visit(action);nearby=label}
+}
+function useDoor(x,y){
+  for(let i=0;i<s.design.edges.length;i++){
+    if(s.design.edges[i]!==3||!Layout.outside(s.design,i))continue
+    const cell=Layout.ends(i).find(j=>s.design.floor[j])
+    const [a,b]=Layout.point(cell)
+    const d=Layout.sides(cell).findIndex(([e])=>e===i)
+    if(Math.hypot(x-a-[0,18,0,-18][d],y-b-[-18,0,18,0][d])<23){
+      walk(a,b,transition);return true
+    }
+  }
+  return false
+}
+let left=0,topY=0
+world.onclick=e=>{
+  const x=left+e.clientX*world.width/innerWidth,y=topY+e.clientY*world.height/innerHeight
+  const near=(a,b,d)=>Math.hypot(x-a,y-b)<d
+  if(near(cat.x,cat.y-9,16))return visit('Cat')
+  if(s.inside){
+    if(useDoor(x,y))return
+    if(s.design.items[Layout.tile(x,y)]>=0)return plan('Decor')
+  }else{
+    if(near(396,285,22))return mapMenu()
+    if(near(540,455,35))return visit('Cart')
+    if(near(742,272,21))return visit('Mail')
+    if(x>563&&x<705&&y>128&&y<247)return visit('Cottage')
+    const i=plots.findIndex(([a,b])=>Math.abs(x-a)<13.5&&Math.abs(y-b)<11)
+    if(i>=0)return visit('Garden',i)
+    if(((x-220)/113)**2+((y-130)/84)**2<1)return visit('Lake')
+  }
+  walk(x,y)
+}
+function light(){
+  const h=new Date().getHours()
+  return s.light==='Auto'?(h<6||h>=21?'Night':h<8||h>=18?'Dusk':'Day'):s.light
+}
+function draw(t,moving,dt){
+  const w=world.width,h=world.height
+  const smooth=motionOff()?1:1-Math.exp(-dt*7)
+  camX+=((s.x)-camX)*smooth
+  camY+=((s.y-(s.inside?38:10))-camY)*smooth
+  left=Math.round(Math.max(0,Math.min(920-w,camX-w/2)))
+  topY=Math.round(Math.max(0,Math.min((s.inside?810:620)-h,camY-h/2)))
+  c=world.getContext('2d')
+  c.setTransform(1,0,0,1,-left,-topY)
+  c.drawImage(s.inside?interior:landscape,0,0)
+  if(!s.inside){
+    market(t)
+    for(let i=0;i<4;i++){
+      const u=(t*6+i*10)%40
+      oval(672+Math.sin(u/12)*6,115-u,3+Math.floor(u/10),4,'#fff0da66')
+    }
+    const now=Math.max(s.settled,Date.now())
+    plots.forEach(([x,y],i)=>{
+      const p=s.garden[i]
+      if(p)gardenSprite(x,y,p.kind,stage(p,now),s.readyAt[i]>now)
+      else {r(x-3,y,7,1,milk);r(x,y-3,1,7,milk)}
+    })
+    if(s.thankYou==='unread'||hasStoryMail)bow(745,269,t)
+    if(s.lastWrap){
+      box(531,457,14,7,papers[s.lastWrap.paper][1])
+      r(537,457,2,7,ribbonRed)
+    }
+    paintLighting(light())
+  }
+  if(target?.steps.length)oval(...target.steps[0].slice(0,2),5,2,'#fff8c99e')
+  const step=moving&&!motionOff()?[0,1,0,-1][Math.floor(walkBeat/10)%4]:0
+  girl(s.x,s.y,step,facing,last<poseUntil?pose:'')
+  kitten(cat.x,cat.y,s.coat,cat.act,t,s.bond,s.collar)
+  if(cat.act==='pet'){
+    sprite(cat.x-5,cat.y-30+Math.sin(t*3),'.rrr..rrr. rrrrrrrrrr rrrrrrrrrr .rrrrrrrr. ..rrrrrr.. ...rrrr... ....rr....',{r:'#c13950'})
+  }
+}
+function frame(ms){
+  const t=ms/1000,dt=Math.min(.05,t-last);last=t
+  if(t-lastReport>=1){
+    if(writer&&!locked&&!repairing&&report()&&dialog.open)dialog.refreshDesign?.()
+    lastReport=t
+    if(dialog.open){refreshLedger();refreshPage?.()}
+    $('#time').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · '+light()
+  }
+  const moving=writer&&!locked&&!dialog.open&&tick(t,dt)
+  draw(motionOff()?0:t,moving,dt)
+  updateContext()
+  requestAnimationFrame(frame)
+}
+function openPanel(title,html=''){
+  $('#welcome').hidden=true
+  target=null;flush();refreshPage=null
+  panel.innerHTML='<h2 id="heading" tabindex="-1"></h2>'+html
+  panel.firstChild.textContent=title
+  if(!dialog.open)dialog.showModal()
+  dialog.scrollTop=0
+  panel.firstChild.focus?.({preventScroll:true})
+}
+function button(name,fn,parent=panel){
+  const b=document.createElement('button')
+  b.textContent=name
+  b.onclick=()=>{if(!b.disabled){tone(530);fn()}}
+  parent.append(b)
+  return b
+}
+function row(){
+  const a=document.createElement('div');a.className='row';panel.append(a);return a
+}
+function finish(msg){dialog.close();hint(msg)}
+$('#close').onclick=()=>dialog.close()
+dialog.onclick=e=>{
+  if(e.target!==dialog)return
+  const box=dialog.getBoundingClientRect()
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close()
+}
+function adoption(){
+  openPanel(s.name?'Rename your cat':'A little friend',
+    '<label>Name <input maxlength="22" placeholder="Miso" autocomplete="off"></label><div class="row"></div>')
+  const input=$('#panel input')
+  input.value=s.name
+  let coat=s.coat
+  if(!s.name)coats.forEach((v,i)=>{
+    const b=button(v,()=>{
+      coat=i;$('.row .active')?.classList.remove('active');b.classList.add('active')
+    },$('.row'))
+    const a=surface(28,24)
+    c=a.getContext('2d');kitten(13,21,i,'',0,0);b.prepend(a)
+    if(i===coat)b.classList.add('active')
+    b.classList.add('swatch')
+  })
+  const b=button(s.name?'Save name':'Adopt cat',()=>{
+    if(!command(s.name?'RENAME':'ADOPT',{name:input.value.trim()||'Miso',coat}))return
+    cat.act='pet';cat.until=last+2
+    finish('Welcome home, '+s.name+'.')
+  })
+  b.className='primary'
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)b.click()}
+}
+function catMenu(){
+  if(dist(cat,s.x,s.y)>65)reset()
+  if(!s.name){
+    openPanel('A little friend')
+    paragraph('A cat is following the loose end of a red ribbon.')
+    button('Pet the cat',()=>{cat.act='pet';cat.until=last+3;finish('A very quiet purr.')})
+    button('Choose a name',adoption).className='primary'
+    button('Maybe later',()=>dialog.close())
+    return
+  }
+  openPanel(s.name)
+  const a=row()
+  for(const name of ['Pet','Feed','Play'])button(name,()=>{
+    if(!command('CARE',{action:name.toLowerCase()}))return
+    cat.act=name.toLowerCase();cat.until=last+3
+    finish(s.bond===3?'A rose collar is ready to try on.':s.name+({Pet:' purrs softly.',Feed:' enjoys a little snack.',Play:' chases a ball of yarn!'})[name])
+  },a)
+  button(s.follow?'Let wander':'Follow me',()=>{
+    if(!command('FOLLOW',{follow:!s.follow}))return
+    cat.until=0;finish(s.follow?'A walking companion!':'Off to explore.')
+  })
+  if(s.bond>=3)button(s.collar?'Remove rose collar':'Wear rose collar',()=>{
+    if(command('SETTINGS',{collar:!s.collar}))finish(s.collar?'A little flash of red.':'Collar tucked away.')
+  })
+  button('Rename',adoption)
+}
+const originalLetters=[
+  ['The key is yours','I left the key under the crooked stone. Then I remembered how many crooked stones there are, so I left the door open instead.\n\nThe cottage is yours. Move the bed, pick the flowers, stay up to watch the lights on the lake. Come back whenever you like.'],
+  ['A note about the cat','I tried to draw the little cat by the path today. By the time I finished the ears, my subject had fallen asleep on the sketchbook.\n\nI think you’ll get along.']
+]
+const welcomeLetters=[
+  ['A key in the pot','The front step gets the last bit of sun. I left a key in the blue pot, though the door is already open.\n\nThere’s a spool of red ribbon in the drawer. Use as much as you like.'],
+  ['A small correction','Yesterday I counted six flower beds and one very small gardener. This morning the gardener was asleep in the empty seed box.\n\nI’ve put a folded towel in there.']
+]
+function mail(){
+  openPanel('Mailbox')
+  const letters=[...(s.legacyLetters?originalLetters:welcomeLetters)]
+  if(s.thankYou!=='absent')letters.push(['First order','The bouquet made it home in the front basket of my bicycle. I went the long way so the ribbon could fly behind me.\n\nThank you for wrapping it so carefully.'])
+  letters.forEach(([title,body],i)=>{
+    const read=i===2?s.thankYou==='read':s.read[i]
+    button(title+(read?'':' · New'),()=>{
+      if(!read&&!command('READ',{i}))return
+      openPanel(title)
+      paragraph(body,'letter')
+      button('Back to mailbox',mail)
+    })
+  })
+  storyMail()
+}
+function download(raw,name='lilies.json'){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}))
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function replaceWorld(data,expected){
+  if(!writer||!valid(data))return
+  const who=data.name||'No adopted cat'
+  if(!confirm('Replace your world with this one?\n'+who+' · '+data.coins+' coins · '+Layout.area(data.design)+' tiles\nLast visit '+new Date(data.settled).toLocaleString()))return
+  try{
+    data.designRevision=Math.max(s.designRevision,data.designRevision)+1
+    replaceSave(localStorage,data,expected)
+    s=data;confirmed=copy(s);locked=false
+    opened={status:'valid',state:s}
+    $('#warning').textContent=''
+    $('#saveNote').hidden=true
+    paintWorld();reset();finish('World restored')
+  }catch{paragraph('The backup could not be installed. Please check available storage and reload.','notice')}
+}
+function importWorld(expected){
+  const f=document.createElement('input');f.type='file';f.accept='.json,application/json'
+  f.onchange=async()=>{
+    const file=f.files[0]
+    if(!file)return
+    try{
+      const result=file.size<=50000?classify(await file.text()):{status:'unsupported'}
+      if(!result.state)throw Error()
+      replaceWorld(result.state,expected)
+    }catch{paragraph('Please choose a valid backup from this version or earlier.','notice')}
+  }
+  f.click()
+}
+function recovery(){
+  openPanel('Your saved garden')
+  const newer=opened.status==='newer'
+  paragraph(newer?'This garden was saved by a newer version. Open the latest game or download the original save.':
+    $('#warning').textContent||'The game could not confirm a safe save.')
+  if(opened.raw)button('Download original save',()=>download(opened.raw,'lilies-original.json'))
+  if(confirmed&&opened.state)button('Export last confirmed world',()=>download(JSON.stringify(confirmed)))
+  if(writer&&['corrupt','repair'].includes(opened.status)){
+    if(opened.backup)button('Restore previous snapshot',()=>replaceWorld(copy(opened.backup),null))
+    if(opened.status==='repair')button('Review old floor plan',repairPlan)
+    button('Import another backup',()=>importWorld(null))
+  }
+  button('Reload game',()=>location.reload())
+}
+function repairPlan(){
+  const old=copy(opened.repair)
+  openPanel('Repair a saved plan')
+  const preview=surface(666,558)
+  c=preview.getContext('2d')
+  paintDesign(old.design,9,9,true)
+  preview.className='map-art';panel.append(preview)
+  paragraph(Layout.check(old.design,old.owned))
+  paragraph('Edit a copy of this plan. Only Save will replace the original. Cancel keeps the original.')
+  button('Edit a copy',()=>{
+    settle(old,Date.now());old.credit*=24
+    s=versionFour(old,true);s.inside=false;s.x=445;s.y=322
+    repairing=true;locked=false
+    plan()
+    const onclose=dialog.onclose
+    dialog.onclose=()=>{
+      onclose?.()
+      if(repairing){s=copy(confirmed);locked=true;repairing=false;reset()}
+    }
+  })
+}
+function settings(){
+  openPanel('Where Lilies Bloom','<label>Light <select>'+['Auto','Day','Dusk','Night'].map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>Sound <input type="checkbox" id="audio"></label><label>Volume <input type="range"></label><label>Reduce motion <input type="checkbox" id="reduce"></label>')
+  for(const [q,k,prop] of [['select','light','value'],['#audio','quiet','checked'],['[type=range]','volume','value'],['#reduce','reduce','checked']]){
+    const el=$(q)
+    el[prop]=k==='quiet'?!s[k]:s[k]
+    el.onchange=()=>{
+      if(command('SETTINGS',{[k]:k==='quiet'?!el[prop]:k==='volume'?+el.value:el[prop]})){update();tone()}
+    }
+  }
+  paragraph('Tap to walk. On a keyboard use WASD or arrows, E to interact, M for Map, B to build and I for Bag.','sub')
+  paragraph('This garden lives only in this browser. Clearing browser data or switching devices can make it unavailable. Open in your regular browser before settling in.','notice')
+  if(locked||!writer){button('Save options',recovery);return}
+  button('Export backup',()=>download(JSON.stringify(s)))
+  button('Import backup',()=>importWorld(s.revision))
+  try{
+    const previous=decode(localStorage.getItem(key+'.beforeImport'))
+    if(previous)button('Review pre-import world',()=>replaceWorld(previous,s.revision))
+  }catch{}
+}
+function boot(){
+  paintWorld()
+  c=$('#logo').getContext('2d')
+  lily(13,26,0,17)
+  $('#settings').append(thumbnail('Settings'))
+  $('#close').append(thumbnail('Close'))
+  $('#settings').onclick=settings
+  $('#sound').onclick=()=>{
+    if(command('SETTINGS',{quiet:!s.quiet})){update();tone();hint(s.quiet?'Sound off':'Sound on')}
+  }
+  $('#warning').onclick=recovery
+  $('#warning').onkeydown=e=>{if(e.key==='Enter')recovery()}
+  $('#saveNote').onclick=()=>{$('#saveNote').hidden=true}
+  for(const label of ['Map','Florist','Build','Bag']){
+    const b=button(label,()=>visit(label),$('nav'))
+    b.prepend(thumbnail(label,28))
+    b.id=label.toLowerCase()
+  }
+  reset()
+  if(locked){
+    warn(({newer:'This save belongs to a newer version.',inaccessible:'Storage is unavailable. Try your regular browser.',repair:'Your old floor plan needs review.'})[opened.status]||'Your save needs attention.')
+    recovery()
+  }else{
+    claimWorld()
+    if(writer)ready()
+  }
+  requestAnimationFrame(frame)
+}
+// A return is an invitation. Walking or opening a menu dismisses it.
+function welcomeBack(){
+  onReturn()
+  const welcome=$('#welcome')
+  if(locked||dialog.open||elapsedAway<15*60000||!$('#saveNote').hidden)return
+  const ready=s.garden.filter((_,i)=>canCut(s,i,Date.now())).length
+  const messages=[]
+  if(arrivalEarnings)messages.push('+'+arrivalEarnings+' coins')
+  if(ready)messages.push(ready===1?'1 cutting ready':ready+' cuttings ready')
+  const hasMail=newStoryMail()||s.thankYou==='unread'
+  if(hasMail)messages.push('New mail')
+  if(!messages.length)return
+  welcome.textContent='Welcome back · '+messages.join(' · ')+' →'
+  welcome.onclick=()=>visit(hasMail?'Mail':ready?'Garden':'Florist')
+  welcome.hidden=false
+}
+function ready(){
+  if(locked)return
+  if(['absent','migratable'].includes(opened.status)&&!save())return
+  welcomeBack()
+  if(!s.moved&&!arrivalEarnings&&!newStoryMail())hint('Tap the path to walk, or say hello to the cat.')
+}
+boot()
+
+</script>
+</body>
+</html>
