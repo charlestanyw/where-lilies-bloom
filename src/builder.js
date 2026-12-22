@@ -33,7 +33,15 @@ function plan(first='Rooms'){
   let pointer=null,pinch=null,pan=false,highlight=null,note='',storageNote='',disposed=false
   const pointers=new Map()
   const changed=()=>JSON.stringify(original)!==JSON.stringify(draft)
-  const quote=()=>L.quoteDesign(s,draft)
+  let quotedDraft,quotedRevision,quotedOwnership,cachedQuote
+  function quote(){
+    const ownership=s.owned.join(',')
+    if(draft!==quotedDraft||s.designRevision!==quotedRevision||ownership!==quotedOwnership){
+      cachedQuote=L.quoteDesign(s,draft)
+      quotedDraft=draft;quotedRevision=s.designRevision;quotedOwnership=ownership
+    }
+    return cachedQuote
+  }
   const readOnly=()=>typeof locked!=='undefined'&&locked
   function discard(){
     if(readOnly())return
@@ -94,7 +102,8 @@ function plan(first='Rooms'){
     redo=[];cache()
   }
   function change(fn){
-    const before=copyPlan(draft)
+    const before=draft
+    draft=copyPlan(before)
     fn();record(before);refresh()
   }
   function clearSelection(){proposal=null;selection=[];picked=-1;note='';highlight=null}
@@ -273,7 +282,19 @@ function plan(first='Rooms'){
     const x=k%stride*36,y=Math.floor(k/stride)*36
     for(let n=0;n<36;n+=6)r(x+(v?-3:n),y+(v?n:-3),v?6:4,v?4:6,color)
   }
+  let pendingFrame=null
+  function scheduleRender(){
+    if(pendingFrame===null)pendingFrame=requestAnimationFrame(()=>{
+      pendingFrame=null
+      render()
+    })
+  }
+  function cancelRender(){
+    if(pendingFrame!==null)cancelAnimationFrame(pendingFrame)
+    pendingFrame=null
+  }
   function render(){
+    cancelRender()
     const q=quote(),err=q.errors[0],p=draft.design
     c=paper.getContext('2d');seed=221
     c.setTransform(1,0,0,1,0,0);r(0,0,paper.width,paper.height,'#334f45')
@@ -389,7 +410,7 @@ function plan(first='Rooms'){
     }
     stroke(a)
   }
-  function stroke(at){
+  function stroke(at,repaint=render){
     const {a,before,prior,corner,move}=pointer
     if(pointer.pan){
       view.x=pointer.x-(at.u-a.u)/view.scale;view.y=pointer.y-(at.v-a.v)/view.scale
@@ -409,7 +430,7 @@ function plan(first='Rooms'){
       paint(draft.design,a,at)
       if(!note&&tab==='Rooms'&&!edgeTools.includes(tool))note=dims(L.bounds([a.i,at.i])).join(' × ')+' tiles'
     }
-    render()
+    repaint()
   }
   function finishStroke(){
     const {before,prior}=pointer
@@ -438,7 +459,7 @@ function plan(first='Rooms'){
   }
   paper.onpointermove=e=>{
     if(!pointers.has(e.pointerId)){
-      if(!pointer&&e.pointerType==='mouse'&&edgeTools.includes(tool)){highlight=hit(e);render()}
+      if(!pointer&&e.pointerType==='mouse'&&edgeTools.includes(tool)){highlight=hit(e);scheduleRender()}
       return
     }
     const a=hit(e)
@@ -448,8 +469,8 @@ function plan(first='Rooms'){
       view.scale=clamp(pinch.scale*b.d/pinch.d,8,90)
       view.x=pinch.x+(pinch.u-view.width/2)/pinch.scale-(b.u-view.width/2)/view.scale
       view.y=pinch.y+(pinch.v-view.height/2)/pinch.scale-(b.v-view.height/2)/view.scale
-      render()
-    }else if(pointer)stroke(a)
+      scheduleRender()
+    }else if(pointer)stroke(a,scheduleRender)
   }
   paper.onpointerup=e=>{
     if(!pointers.delete(e.pointerId))return
@@ -483,7 +504,7 @@ function plan(first='Rooms'){
   for(const [name,fn] of Object.entries(listeners))window.addEventListener?.(name,fn)
   dialog.refreshDesign=()=>{if(!pointer)render()}
   dialog.onclose=()=>{
-    hide()
+    cancelRender();hide()
     for(const [name,fn] of Object.entries(listeners))window.removeEventListener?.(name,fn)
     dialog.classList.remove('building');dialog.refreshDesign=null;dialog.onclose=null
   }
