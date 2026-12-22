@@ -593,7 +593,7 @@ function icon(type,x,y){
   if(type==='Fern'){box(x-7,y-11,14,12,'#cb6953');bush(x,y-15,12)}
 }
 
-function market(t){
+function paintCart(){
   const x=540,y=470
   const fabric=['#c24856','#338078','#764f87'][s.tier]
   oval(x,y,32,6,'#43643888')
@@ -618,7 +618,30 @@ function market(t){
   box(x-9,y-12,18,10,milk)
   line(x-5,y-9,x-1,y-9,wood)
   r(x-3,y-9,1,5,wood);r(x+1,y-8,4,3,ribbonRed)
-  bow(409,276,t);bow(x+20,y-22,t+1)
+}
+
+// Bake world-space art into a cropped canvas, preserving the caller's context.
+function bakeLayer(x,y,width,height,paint){
+  const layer=surface(width,height)
+  const destination=c
+  try{
+    c=layer.getContext('2d')
+    c.setTransform(1,0,0,1,-x,-y)
+    paint()
+  }finally{c=destination}
+  return layer
+}
+let cartSprite,cartTier,cartFinish
+let cableSprite,cableFinish
+function market(t){
+  const finish=lanternFinish()
+  if(s.tier!==cartTier||finish!==cartFinish){
+    cartSprite=bakeLayer(488,412,104,72,paintCart)
+    cartTier=s.tier
+    cartFinish=finish
+  }
+  c.drawImage(cartSprite,488,412)
+  bow(409,276,t);bow(560,448,t+1)
   const ripple=t%9
   if(ripple<2&&t>0){
     const w=4+Math.round(ripple*6)
@@ -631,7 +654,13 @@ function market(t){
       oval(a,b,3,2,gold);r(a,b-2,2,5,ink);r(a-2,b-4,3,2,milk)
     }
   }
-  if(s.earned>=300)stringLights()
+  if(s.earned>=300){
+    if(finish!==cableFinish){
+      cableSprite=bakeLayer(320,190,276,78,stringLights)
+      cableFinish=finish
+    }
+    c.drawImage(cableSprite,320,190)
+  }
   if(s.earned>=900){
     for(let i=0;i<5;i++){
       const u=196+i*17+Math.cos(t*.5+i)*10,v=174+Math.sin(t*.7+i*4)*8
@@ -723,13 +752,23 @@ function paintYard(p,ox,oy,size,editing){
   }
 }
 
+let lightingLayer,lightingMode,lightingFinish,lightingBulbs
 function paintLighting(mode){
   if(mode==='Day')return
+  const finish=lanternFinish(),bulbs=s.earned>=300
+  if(mode!==lightingMode||finish!==lightingFinish||bulbs!==lightingBulbs){
+    lightingLayer=bakeLayer(0,0,920,620,()=>paintLightOverlay(mode,finish,bulbs))
+    lightingMode=mode
+    lightingFinish=finish
+    lightingBulbs=bulbs
+  }
+  c.drawImage(lightingLayer,0,0)
+}
+function paintLightOverlay(mode,{light,core},bulbs){
   r(0,0,920,620,mode==='Night'?'#201d5099':'#72416055')
   for(const [x,y] of [[593,208],[677,208],[636,177]]){
     glow(x,y,37,'#ffab4488');glow(x,y,12,'#ffe6a7ed')
   }
-  const {light,core}=lanternFinish()
   for(const post of pathLamps){
     const [x,y]=lampCenter(post)
     glow(x,y,37,light+'88');glow(x,y,12,core+'ed')
@@ -737,7 +776,7 @@ function paintLighting(mode){
   glow(636,218,25,'#ffc3627a')
   glow(229,324,62,'#ffcb8b4d')
   glow(540,451,45,'#ffca7666')
-  if(s.earned>=300)for(const [x,y] of stringBulbs)glow(x,y+5,8,core+'be')
+  if(bulbs)for(const [x,y] of stringBulbs)glow(x,y+5,8,core+'be')
 }
 
 // A vase dresses the furniture sprite only, never the collision grid.

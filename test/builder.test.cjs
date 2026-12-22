@@ -19,10 +19,14 @@ class Node {
   close(){this.onclose?.()}
 }
 function setup(storage=new Map(),revision=0){
-  const nodes={},events={}
+  const nodes={},events={},frames=new Map()
+  let frameId=0,quotes=0
   const get=id=>nodes[id]??=new Node()
   const env=vm.createContext({
-    s:{...start(),coins:84,designRevision:revision},Layout,
+    s:{...start(),coins:84,designRevision:revision},
+    Layout:{...Layout,quoteDesign(...args){quotes++;return Layout.quoteDesign(...args)}},
+    requestAnimationFrame(fn){frames.set(++frameId,fn);return frameId},
+    cancelAnimationFrame(id){frames.delete(id)},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
     dialog:get('dialog'),$:get,document:{createElement:()=>new Node()},
     window:{addEventListener:(k,fn)=>events[k]=fn,removeEventListener:k=>delete events[k]},
@@ -38,7 +42,7 @@ function setup(storage=new Map(),revision=0){
     assert.ok(!b.disabled,label)
     b.onclick()
   }
-  return {click,get,env,events,storage}
+  return {click,get,env,events,storage,frames,quoteCount:()=>quotes}
 }
 test('room preview can be undone, redone, resumed, and committed exactly once',()=>{
   const a=setup()
@@ -81,4 +85,24 @@ test('second contact and resizing roll back a pending stroke',()=>{
   paper.onpointerup(pos)
   assert.equal(a.storage.size,0)
   assert.equal(a.get('#commit').children[0].disabled,true)
+})
+
+test('camera gestures share a repaint and reuse the quote until the draft changes',()=>{
+  const a=setup(),paper=a.get('#paper')
+  const startQuotes=a.quoteCount()
+  a.click('Pan')
+  const pos={pointerId:1,clientX:330,clientY:260}
+  paper.onpointerdown(pos)
+  for(const offset of [1,4,12])paper.onpointermove({...pos,clientX:330+offset})
+  assert.equal(a.frames.size,1)
+  const [frame]=a.frames.values()
+  a.frames.clear()
+  frame()
+  assert.equal(a.quoteCount(),startQuotes)
+  paper.onpointermove(pos)
+  paper.onpointerup(pos)
+  assert.equal(a.frames.size,0)
+  a.click('Add room')
+  assert.ok(a.quoteCount()>startQuotes)
+  assert.equal(a.get('#quote').textContent,'48 coins left')
 })
