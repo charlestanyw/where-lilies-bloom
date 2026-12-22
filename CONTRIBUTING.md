@@ -4,9 +4,11 @@ You can help by playing through a feature, writing clearer instructions, or chan
 
 ## Run your first garden
 
-From a checkout of the source repository, use Node.js 24 and Python 3. The local game and Node tests require no package installation or cloud account.
+Clone the repository and enter its directory. You’ll need Node.js 24 and Python 3. The local game and Node tests require no package installation or cloud account.
 
 ```sh
+git clone https://github.com/charlestanyw/where-lilies-bloom.git
+cd where-lilies-bloom
 node --test
 node build.cjs
 python3 -m http.server 8179 --bind 127.0.0.1 --directory release
