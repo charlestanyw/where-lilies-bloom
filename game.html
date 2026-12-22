@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#253f39">
+<meta name="description" content="A quiet cottage, a little flower cart and a cat by the path.">
+<meta property="og:title" content="Where Lilies Bloom">
+<meta property="og:description" content="A quiet cottage, a little flower cart and a cat by the path.">
+<title>Where Lilies Bloom</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="builder.css">
+</head>
+<body>
+<canvas id="world" aria-label="Walk with the arrow keys or tap a path. Use Map to visit places or find your cat."></canvas>
+<header>
+<div id="place"><canvas id="logo" width="28" height="30"></canvas><div><strong id="locationName">Lily Clearing</strong><span id="time"></span></div></div>
+<div class="tools"><button id="sound" aria-label="Toggle sound"></button><button id="settings" aria-label="Settings"></button></div>
+</header>
+<div id="warning" role="alert" tabindex="0"></div>
+<button id="saveNote" hidden>Garden saved here. Find backup options in Settings. <strong>OK</strong></button>
+<button id="welcome" hidden></button>
+<footer>
+<output aria-live="polite"></output>
+<button id="nearby" hidden></button>
+<nav aria-label="Explore"></nav>
+</footer>
+<dialog aria-labelledby="heading"><div id="panel"></div><button id="close" aria-label="Close"></button></dialog>
+<noscript>This garden needs JavaScript to grow.</noscript>
+<script src="src/florist.js"></script>
+<script src="src/layout.js"></script>
+<script src="src/model.js"></script>
+<script src="src/art.js"></script>
+<script src="src/studio.js"></script>
+<script src="src/builder.js"></script>
+<script src="src/cloud.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
