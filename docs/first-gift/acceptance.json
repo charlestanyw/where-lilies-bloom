@@ -1,0 +1,22 @@
+{
+  "contract": "proposed-v4",
+  "income": [
+    {"plots":0,"bloomOffsetMs":0,"elapsedMs":28800000,"tier":0,"creditIn":0,"coins":8,"creditOut":0},
+    {"plots":3,"bloomOffsetMs":0,"elapsedMs":28800000,"tier":0,"creditIn":0,"coins":56,"creditOut":0},
+    {"plots":6,"bloomOffsetMs":0,"elapsedMs":28800000,"tier":0,"creditIn":0,"coins":104,"creditOut":0},
+    {"plots":6,"bloomOffsetMs":0,"elapsedMs":28800000,"tier":1,"creditIn":0,"coins":156,"creditOut":0},
+    {"plots":6,"bloomOffsetMs":0,"elapsedMs":28800000,"tier":2,"creditIn":0,"coins":208,"creditOut":0},
+    {"plots":3,"bloomOffsetMs":30000,"elapsedMs":28800000,"tier":0,"creditIn":0,"coins":55,"creditOut":6840000},
+    {"plots":6,"bloomOffsetMs":30000,"elapsedMs":28800000,"tier":0,"creditIn":0,"coins":103,"creditOut":6480000},
+    {"plots":6,"bloomOffsetMs":0,"elapsedMs":-120000,"tier":2,"creditIn":57,"coins":0,"creditOut":57},
+    {"plots":0,"bloomOffsetMs":0,"elapsedMs":1,"tier":0,"creditIn":7199998,"coins":1,"creditOut":0}
+  ],
+  "quotes": [
+    {"from":30,"to":42,"newDesigns":0,"total":36},
+    {"from":42,"to":48,"newDesigns":0,"total":18},
+    {"from":48,"to":42,"newDesigns":0,"total":-18},
+    {"from":42,"to":20,"newDesigns":1,"total":-6},
+    {"from":30,"to":30,"newDesigns":2,"total":60},
+    {"from":20,"to":30,"newDesigns":0,"total":0}
+  ]
+}
