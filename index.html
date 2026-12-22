@@ -244,6 +244,7 @@ dialog.building {
 }
 
 </style>
+<meta name="game-release" content="0200d96645e564a8">
 </head>
 <body>
 <canvas id="world" aria-label="Walk with the arrow keys or tap a path. Use Map to visit places or find your cat."></canvas>
@@ -909,10 +910,11 @@ function load(storage,now=Date.now()){
     const previous=storage.getItem(key+'.backup')
     const snapshot=storage.getItem(key+'.original')
     const imported=storage.getItem(key+'.beforeImport')
-    const raw=current??(previous===null&&snapshot===null&&imported===null?old:null)
+    const update=storage.getItem(key+'.beforeUpdate')
+    const raw=current??(previous===null&&snapshot===null&&imported===null&&update===null?old:null)
     const result=classify(raw,now)
     if(result.status==='valid'||result.status==='migratable')return result
-    const candidates=[previous,imported,snapshot,storage.getItem(legacyKey+'.backup')].filter(raw=>raw!==null)
+    const candidates=[previous,update,imported,snapshot,storage.getItem(legacyKey+'.backup')].filter(raw=>raw!==null)
     const backupRaw=candidates.find(raw=>decode(raw,now))??candidates[0]??null
     if(result.status==='absent'){
       if(backupRaw===null)return {status:'absent',state:start(now)}
@@ -932,6 +934,17 @@ function writeChecked(storage,k,raw){
     if(storage.getItem(k)!==raw)throw new SaveError(e.name==='QuotaExceededError'?'quota':'inaccessible','Save write failed')
   }
   if(storage.getItem(k)!==raw)throw new SaveError('uncertain','Cannot confirm save')
+}
+// Preserve the last playable world across releases, independently of the
+// rolling save backup. Mark the release only after verifying the snapshot.
+function protectUpdate(storage,opened,release){
+  if(!release||!opened.state||storage.getItem(key+'.release')===release)return
+  if(opened.raw!==undefined){
+    const raw=storage.getItem(key)??storage.getItem(legacyKey)
+    if(raw!==opened.raw)throw new SaveError('stale','World changed during update')
+    writeChecked(storage,key+'.beforeUpdate',raw)
+  }
+  writeChecked(storage,key+'.release',release)
 }
 function commitWorld(storage,s,expected,replacing){
   if(s.version!==4||!valid(s))throw new SaveError('invalid','Invalid world')
@@ -969,7 +982,7 @@ function replaceSave(storage,s,expectedRevision){
 }
 if(typeof module!=='undefined')module.exports={
   start,blocked,valid,stage,plant,plantTrio,water,canCut,cut,harvest,lift,care,place,
-  storyOrders,project,transact,classify,decode,load,restore,persist,replaceSave,key,legacyKey,SaveError
+  protectUpdate,storyOrders,project,transact,classify,decode,load,restore,persist,replaceSave,key,legacyKey,SaveError
 }
 
 </script>
@@ -3315,6 +3328,8 @@ function settings(){
   button('Export backup',()=>download(JSON.stringify(s)))
   button('Import backup',()=>importWorld(s.revision))
   try{
+    const beforeUpdate=decode(localStorage.getItem(key+'.beforeUpdate'))
+    if(beforeUpdate)button('Review pre-update world',()=>replaceWorld(beforeUpdate,s.revision))
     const previous=decode(localStorage.getItem(key+'.beforeImport'))
     if(previous)button('Review pre-import world',()=>replaceWorld(previous,s.revision))
   }catch{}
@@ -3365,6 +3380,13 @@ function welcomeBack(){
 }
 function ready(){
   if(locked)return
+  try{
+    protectUpdate(localStorage,opened,$('meta[name="game-release"]')?.content)
+  }catch{
+    warn('Could not back up your garden before updating. Your original save is untouched.')
+    recovery()
+    return
+  }
   if(['absent','migratable'].includes(opened.status)&&!save())return
   welcomeBack()
   if(!s.moved&&!arrivalEarnings&&!newStoryMail())hint('Tap the path to walk, or say hello to the cat.')
