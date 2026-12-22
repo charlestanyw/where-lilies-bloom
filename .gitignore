@@ -1,0 +1,8 @@
+work/
+.DS_Store
+node_modules/
+.env*
+.vercel/
+Where_Lilies_Bloom_PMD.md
+docs/first-gift/*
+!docs/first-gift/acceptance.json
