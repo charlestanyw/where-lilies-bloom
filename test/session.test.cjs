@@ -106,6 +106,21 @@ test('walk by keyboard and route around cottage from a narrow viewport',()=>{
   run('walk(519,190)');arrive()
   assert.ok(run('dist(s,519,190)<4'))
 })
+test('vertical input owns diagonal facing and preserves the original previews',()=>{
+  const {run}=session(new Map(),844,390)
+  for(const [side,upMs,downMs] of [['d',100,200],['a',300,400]]){
+    run(`onkeydown({key:'w',preventDefault(){}});onkeydown({key:'${side}',preventDefault(){}});frame(${upMs})`)
+    assert.equal(run('facing'),'up')
+    run('onkeyup({key:"w"});onkeyup({key:"'+side+'"})')
+    run(`onkeydown({key:'s',preventDefault(){}});onkeydown({key:'${side}',preventDefault(){}});frame(${downMs})`)
+    assert.equal(run('facing'),'down')
+    run('onkeyup({key:"s"});onkeyup({key:"'+side+'"})')
+  }
+  run('target={steps:[[s.x+7,s.y-7]],done:null};frame(500)')
+  assert.equal(run('facing'),'up')
+  run('target={steps:[[s.x+7,s.y+7]],done:null};frame(600)')
+  assert.equal(run('facing'),'down')
+})
 test('idle visit persists before movement and pays on return',()=>{
   const db=new Map()
   const a=session(db,390,844)

@@ -107,6 +107,14 @@ function resize(){
 }
 onresize=resize;resize()
 const dist=(a,x,y)=>Math.hypot(a.x-x,a.y-y)
+function face(dx,dy){
+  // Vertical intent owns diagonal facing so W+A/W+D always use the original
+  // back preview and S+A/S+D always use the original front preview.
+  if(dy<0)facing='up'
+  else if(dy>0)facing='down'
+  else if(dx>0)facing='right'
+  else if(dx<0)facing='left'
+}
 function indoorPath(x,y){
   const p=s.design,from=Layout.tile(s.x,s.y),queue=[from],previous=new Map([[from,-1]])
   let closest=from,best=Infinity
@@ -198,18 +206,18 @@ function tick(t,dt){
   if(dx||dy){
     $('#welcome').hidden=true
     if(!s.moved){s.moved=true;hint('')}
-    target=null;move(s,x+dx*10,y+dy*10,dt*85)
+    target=null;face(dx,dy);move(s,x+dx*10,y+dy*10,dt*85)
   }else if(target){
     const v=target.steps.at(-1)
     if(!v){
       const fn=target.done;target=null;fn?.()
       return false
     }
-    move(s,v[0],v[1],dt*100)
+    face(v[0]-x,v[1]-y);move(s,v[0],v[1],dt*100)
     if(dist(s,...v)<.1||x===s.x&&y===s.y)target.steps.pop()
   }
   if(x!==s.x||y!==s.y){
-    facing=Math.abs(s.x-x)>Math.abs(s.y-y)?(s.x>x?'right':'left'):(s.y>y?'down':'up')
+    face(s.x-x,s.y-y)
     walkBeat+=Math.hypot(s.x-x,s.y-y)
     dirty=true;updateLocation()
   }
