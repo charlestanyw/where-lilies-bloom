@@ -327,12 +327,12 @@ function growthMarker(x,y,progress,alpha){
   c.save();c.globalAlpha=alpha
   const left=Math.round(x)-4,top=Math.round(y)-27
   const pixel=(px,py,color)=>{c.fillStyle=color;c.fillRect(left+px,top+py,1,1)}
-  const shell='#80543d',rim='#d5b889',glass='#f3e3bd',sand='#d7a45f',shade='#a96942'
+  const shell='#4c3a32',glass='#f3e3bd',sand='#d7a45f',shade='#a96942'
   // 9 by 11 hourglass silhouette. Every pixel stays inside [0..8] x [0..10].
   for(let px=0;px<9;px++){pixel(px,0,shell);pixel(px,10,shell)}
   for(let py=1;py<10;py++){
     const inset=Math.min(py,10-py,4)
-    for(let px=inset;px<9-inset;px++)pixel(px,py,px===inset||px===8-inset?rim:glass)
+    for(let px=inset;px<9-inset;px++)pixel(px,py,px===inset||px===8-inset?shell:glass)
   }
   const topRows=Math.round((1-progress)*3)
   if(topRows>0){
