@@ -10,6 +10,8 @@ let repairing=false,writer=true,releaseWriter,serial=0,commandNotice=false
 let hasStoryMail=false
 let cat,camX,camY,target=null,keys=new Set(),dirty=false,lastSave=0
 let last=0,lastReport=-1,facing='down',pose='',poseUntil=0,walkBeat=0
+const growthFade=Array(6).fill(0)
+const readyFade=Array(6).fill(0)
 let audio,timer,nearby='',arrivalEarnings=0,elapsedAway=0,refreshPage=null
 const motionOff=()=>s.reduce||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 function warn(message){
@@ -320,6 +322,30 @@ function light(){
   const h=new Date().getHours()
   return s.light==='Auto'?(h<6||h>=21?'Night':h<8||h>=18?'Dusk':'Day'):s.light
 }
+function growthMarker(x,y,progress,alpha){
+  if(alpha<=.01)return
+  c.save();c.globalAlpha=alpha
+  const w=18,h=5,left=x-w/2,top=y-21
+  // A tiny pixel pill keeps the progress legible without introducing text.
+  c.fillStyle='#4c3a3a';c.fillRect(left+2,top,left+w-4,h)
+  c.fillRect(left+1,top+1,w-2,h-2);c.fillRect(left,top+2,w,h-4)
+  const fill=Math.max(1,Math.round((w-2)*progress))
+  c.fillStyle='#d7a45f'
+  c.fillRect(left+2,top+1,Math.min(1,fill),h-2)
+  if(fill>2)c.fillRect(left+3,top+1,fill-2,h-2)
+  if(fill>1)c.fillRect(left+1+fill,top+2,1,1)
+  c.restore()
+}
+function readySparkle(x,y,t,alpha){
+  if(alpha<=.01)return
+  const bob=motionOff()?0:Math.round(Math.sin(t*2.2)*1.5)
+  const X=Math.round(x+9),Y=Math.round(y-23+bob)
+  c.save();c.globalAlpha=alpha*.72
+  r(X,Y-3,1,7,'#f0cf8a');r(X-3,Y,7,1,'#f0cf8a')
+  r(X,Y-1,1,3,'#fff1c7');r(X-1,Y,3,1,'#fff1c7')
+  r(X-5,Y-4,1,1,'#fff1c7');r(X+4,Y+4,1,1,'#fff1c7')
+  c.restore()
+}
 function draw(t,moving,dt){
   const w=world.width,h=world.height
   const smooth=motionOff()?1:1-Math.exp(-dt*7)
@@ -339,7 +365,22 @@ function draw(t,moving,dt){
     const now=Math.max(s.settled,Date.now())
     plots.forEach(([x,y],i)=>{
       const p=s.garden[i]
-      if(p)gardenSprite(x,y,p.kind,stage(p,now),s.readyAt[i]>now)
+      if(p){
+        const remaining=Math.max(0,30000-Math.max(0,now-p.time+p.boost))
+        const growing=remaining>0
+        const ready=!growing&&s.readyAt[i]<=now
+        // Proximity keeps the garden quiet. Suppress markers where the player
+        // would occupy the label's small world-space footprint.
+        const playerOverlapsMarker=Math.abs(s.x-x)<15&&s.y>y-34&&s.y<y+8
+        const close=dist(s,x,y-21)<92&&!playerOverlapsMarker
+        const targetAlpha=growing&&close?1:0
+        const readyAlpha=ready&&close?1:0
+        growthFade[i]+=((targetAlpha-growthFade[i])*(motionOff()?1:1-Math.exp(-dt*8)))
+        readyFade[i]+=((readyAlpha-readyFade[i])*(motionOff()?1:1-Math.exp(-dt*5)))
+        gardenSprite(x,y,p.kind,stage(p,now),s.readyAt[i]>now)
+        if(growing)growthMarker(x,y,1-remaining/30000,growthFade[i])
+        else readySparkle(x,y,t,readyFade[i])
+      }
       else {r(x-3,y,7,1,milk);r(x,y-3,1,7,milk)}
     })
     if(s.thankYou==='unread'||hasStoryMail)bow(745,269,t)
