@@ -52,10 +52,10 @@ function recipes(){
     return {title,need,price,recipe,missing,short:missing.reduce((a,b)=>a+b,0)}
   }).sort((a,b)=>a.short-b.short||b.price-a.price)
 }
-function bouquetLink(){
+function bouquetLink(parent=panel){
   const best=recipes()[0]
-  if(!best.short)return button('Wrap '+best.title+' · '+best.price+' coins',()=>wrapMenu(best.recipe))
-  return button('See bouquet recipes',orderBook)
+  if(!best.short)return button('Wrap '+best.title+' · '+best.price+' coins',()=>wrapMenu(best.recipe),parent)
+  return button('See bouquet recipes',orderBook,parent)
 }
 function shop(message=''){
   if(writer&&!locked)report()
@@ -186,70 +186,206 @@ function cuttingLabel(i){
 }
 // Keep a shortcut back to the chosen order while the player gathers stems.
 let gardenOrder=null
-function gardenRequest(){
-  if(!gardenOrder)return
-  const item=storyOrders(s).find(entry=>entry.id===gardenOrder.id&&entry.seen)
+function gardenRequest(parent=panel){
+  const request=gardenOrder||storyOrders(s).find(entry=>entry.seen)
+  if(!request)return
+  const item=storyOrders(s).find(entry=>entry.id===request.id&&entry.seen)
   if(!item){gardenOrder=null;return}
-  const {recipe,paper}=gardenOrder
-  if(recipe===null)return button('Resume '+storyTitle(item.id),()=>orderBook(item))
+  const {recipe,paper}=request
+  if(recipe===null)return button('Resume '+storyTitle(item.id),()=>orderBook(item),parent)
   const {title,missing,short}=recipes().find(entry=>entry.recipe===recipe)
   if(short){
     const needs=missing.map((n,k)=>n?n+' '+colors[k]:'').filter(Boolean)
-    paragraph(storyTitle(item.id)+' · Still needed for '+title+' · '+needs.join(' and '),'sub')
+    const note=storyTitle(item.id)+' · Still needed for '+title+' · '+needs.join(' and ')
+    const b=button('Resume '+storyTitle(item.id),()=>wrapMenu(recipe,paper,item),parent)
+    b.title=note
+    b.setAttribute('aria-label','Resume '+storyTitle(item.id)+'. '+note)
+    return
   }
-  const b=button('Resume '+storyTitle(item.id),()=>wrapMenu(recipe,paper,item))
+  const b=button('Resume '+storyTitle(item.id),()=>wrapMenu(recipe,paper,item),parent)
   if(!short)b.className='primary'
 }
 function garden(i,message=''){
   const now=Math.max(Date.now(),s.settled)
   const timers=[]
+  let updateSummary=()=>{}
+  let updateSelectionState=()=>{}
+  let selectedPlot=null
   function countdown(label,j){
-    const update=()=>{label.textContent=cuttingLabel(j)}
+    const update=()=>{
+      if(canCut(s,j,Date.now())){label.textContent='Ready';label.className='plot-status ready'}
+      else{
+        const seconds=Math.max(0,Math.ceil((cuttingTime(j)-Math.max(Date.now(),s.settled))/1000))
+        label.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+        label.className='plot-status countdown'
+      }
+      const card=label.closest?.('.plot-card')
+      if(card){
+        card.setAttribute('aria-label',`Plot ${j+1}: ${s.garden[j]?colors[s.garden[j].kind]+', '+label.textContent:'Empty, plant a seed'}`)
+        const plot=s.garden[j],image=card.querySelector('canvas')
+        if(plot&&image){
+          const frame=stage(plot,Math.max(s.settled,Date.now()))+':'+Number(canCut(s,j,Date.now()))
+          if(image.dataset.frame!==frame){
+            const ctx=image.getContext('2d');ctx.clearRect(0,0,image.width,image.height);c=ctx
+            oval(24,40,14,3,'#927655');gardenSprite(24,38,plot.kind,stage(plot,Math.max(s.settled,Date.now())),!canCut(s,j,Date.now()))
+            image.dataset.frame=frame
+          }
+        }
+      }
+      updateSelectionState()
+    }
     timers.push(update);update()
   }
   if(i===undefined){
     openPanel('Lily garden')
-    if(message)paragraph(message,'notice')
+    const layout=document.createElement('div');layout.className='garden-layout'
+    const controls=document.createElement('section');controls.className='garden-controls';controls.setAttribute('aria-label','Garden controls')
+    const plotsPanel=document.createElement('section');plotsPanel.className='garden-plots';plotsPanel.setAttribute('aria-label','Plots')
+    const header=document.createElement('div');header.className='garden-panel-header'
+    header.append($('#heading'),$('#close'));controls.append(header)
+    panel.append(layout);layout.append(controls,plotsPanel)
+    if(message){const notice=document.createElement('p');notice.className='notice';notice.textContent=message;controls.append(notice)}
     const trio=s.garden.filter(v=>!v).length>=3&&s.seeds.every(n=>n>0)
     const count=s.garden.filter((_,j)=>canCut(s,j,now)).length
-    const ready=!recipes()[0].short
-    if(count)button('Take cuttings · '+count,()=>{
-      if(command('CUT_ALL'))garden(undefined,count===1?'One stem in your bag.':'Added '+count+' stems to your bag.')
-    }).className='primary'
-    gardenRequest()
-    if(ready)bouquetLink().className=count||gardenOrder?'':'primary'
-    else if(s.flowers.some(Boolean))paragraph('Stems in your bag · '+colors.map((v,k)=>v+' '+s.flowers[k]).join(' · '),'sub')
-    if(trio)button('Plant 3 lilies · one of each',()=>{
-      if(command('PLANT_TRIO'))garden(undefined,'Tap a lily to water it. Take cuttings when ready.')
-    }).className=count||ready?'':'primary'
-    if(!s.garden.some(Boolean))paragraph('One of each colour makes a Lake bouquet worth 24 coins. Or tap an empty plot to choose a seed.','sub')
-    let a
-    plots.forEach((_,j)=>{
-      if(j%3===0)a=row()
-      const p=s.garden[j],st=p?stage(p,now):0
-      const b=button(p?colors[p.kind]:'Plot '+(j+1),()=>garden(j),a)
-      const label=document.createElement('small')
-      if(p)countdown(label,j)
-      else label.textContent='Empty'
-      const image=surface(30,30);c=image.getContext('2d')
-      if(p){oval(15,24,11,4,wood);gardenSprite(15,23,p.kind,st,!canCut(s,j,now))}
-      else {oval(15,19,12,6,wood);r(12,19,7,1,milk);r(15,16,1,7,milk)}
-      b.prepend(image);b.append(label);b.className='plot'
+    const actionRow=document.createElement('div');actionRow.className='garden-action-row';controls.append(actionRow)
+    const quest=button('Plant 3 lilies · one of each',()=>{
+      if(trio&&command('PLANT_TRIO'))garden(undefined,'Tap a lily to water it. Take cuttings when ready.')
+    },actionRow)
+    quest.className='garden-quest';quest.disabled=!trio;quest.prepend(thumbnail('Garden',18))
+    const take=button('✂ Take cuttings · '+count,()=>{
+      const available=s.garden.filter((_,j)=>canCut(s,j,Date.now())).length
+      if(available&&command('CUT_ALL'))garden(undefined,available===1?'One stem in your bag.':'Added '+available+' stems to your bag.')
+    },actionRow)
+    take.className='garden-cuttings primary';take.disabled=count===0
+    const context=document.createElement('div');context.className='garden-context';controls.append(context)
+    let contextState=null
+    function refreshContext(){
+      const request=gardenOrder||storyOrders(s).find(entry=>entry.seen)
+      const canWrap=!recipes()[0].short
+      const key=[request?.id||'',request?.recipe??'',canWrap].join('|')
+      if(key===contextState)return
+      contextState=key;context.replaceChildren()
+      gardenRequest(context)
+      if(canWrap){const wrap=bouquetLink(context);wrap.className='garden-wrap'}
+      context.hidden=!context.childElementCount
+    }
+    updateSummary=()=>{
+      const canPlantTrio=s.garden.filter(v=>!v).length>=3&&s.seeds.every(n=>n>0)
+      quest.disabled=!canPlantTrio
+      const readyCount=s.garden.filter((_,j)=>canCut(s,j,Date.now())).length
+      take.textContent='✂ Take cuttings · '+readyCount;take.disabled=readyCount===0
+      planted.textContent=s.garden.filter(Boolean).length+'/6 planted'
+      refreshContext()
+    }
+    refreshContext()
+    const bag=document.createElement('div');bag.className='garden-bag';controls.append(bag)
+    const bagTitle=document.createElement('strong');bagTitle.textContent='Bag:';bag.append(bagTitle)
+    colors.forEach((name,k)=>{
+      const item=document.createElement('span');item.className='bag-item'
+      const flower=surface(18,18);c=flower.getContext('2d');c.imageSmoothingEnabled=false;c.scale(1.25,1.25);lilyHead(7,9,k)
+      item.append(flower,document.createTextNode(name+' '+s.flowers[k]));bag.append(item)
     })
-    paragraph('Lilies bloom in 30 seconds. Cuttings grow back every 30 minutes. Blooms keep earning coins.','sub')
-    button('All bouquet recipes',orderBook)
-    button('Landscape garden',()=>plan('Garden'))
+    const plotHeader=document.createElement('div');plotHeader.className='plots-header'
+    const plotTitle=document.createElement('h3');plotTitle.textContent='Plots'
+    const planted=document.createElement('span');planted.className='planted-count'
+    planted.textContent=s.garden.filter(Boolean).length+'/6 planted'
+    plotHeader.append(plotTitle,planted);plotsPanel.append(plotHeader)
+    const grid=document.createElement('div');grid.className='garden-grid';plotsPanel.append(grid)
+    plots.forEach((_,j)=>{
+      const p=s.garden[j],st=p?stage(p,now):0
+      const b=button('',()=>{
+        selectedPlot=selectedPlot===j?null:j
+        grid.querySelectorAll('.plot-card').forEach((card,k)=>{
+          const active=k===selectedPlot
+          card.classList.toggle('selected',active);card.setAttribute('aria-pressed',String(active))
+        })
+        renderSelection()
+      },grid);b.className='plot plot-card'+(p?' planted':' empty')
+      const index=document.createElement('span');index.className='plot-index';index.textContent='#'+(j+1)
+      const image=surface(48,44);c=image.getContext('2d');c.imageSmoothingEnabled=false
+      if(p){oval(24,40,14,3,'#927655');gardenSprite(24,38,p.kind,st,!canCut(s,j,now));image.dataset.frame=st+':'+Number(canCut(s,j,now))}
+      else{
+        oval(24,38,13,3,'#e6dfd2')
+        line(24,35,24,25,'#879775',2)
+        oval(20,29,4,2,'#a0ad88');oval(28,26,4,2,'#a0ad88')
+        r(23,23,2,2,'#d6bd85')
+      }
+      image.setAttribute('aria-hidden','true')
+      const variety=document.createElement('strong');variety.className='plot-variety';variety.textContent=p?colors[p.kind]:'Empty'
+      const status=document.createElement('small')
+      if(p)countdown(status,j)
+      else{status.textContent='+ Plant';status.className='plot-status plant'}
+      b.append(index,image,variety,status)
+      b.setAttribute('aria-pressed','false')
+      b.setAttribute('aria-label',`Plot ${j+1}: ${p?colors[p.kind]+', '+status.textContent:'Empty, plant a seed'}`)
+    })
+    const selection=document.createElement('div');selection.className='garden-selection';plotsPanel.append(selection)
+    function renderSelection(){
+      selection.replaceChildren()
+      if(selectedPlot===null){selection.hidden=true;return}
+      selection.hidden=false
+      const plot=s.garden[selectedPlot]
+      if(!plot){
+        selection.classList.add('seed-selection')
+        const label=document.createElement('strong');label.textContent='Plant plot '+(selectedPlot+1);selection.append(label)
+        colors.forEach((name,k)=>{
+          const choose=button(name+' · '+s.seeds[k],()=>{
+            if(command('PLANT',{i:selectedPlot,kind:k}))garden(undefined,name+' lily planted.')
+          },selection)
+          choose.className='inline-seed';choose.disabled=!s.seeds[k]
+          const flower=surface(18,18);c=flower.getContext('2d');c.imageSmoothingEnabled=false;c.scale(1.25,1.25);lilyHead(7,9,k);choose.prepend(flower)
+        })
+      }else{
+        selection.classList.remove('seed-selection')
+        const label=document.createElement('strong');label.textContent=colors[plot.kind]+' · Plot '+(selectedPlot+1);selection.append(label)
+        const care=button('Care',()=>{
+          if(stage(plot,Math.max(s.settled,Date.now()))<3&&!plot.boost&&command('WATER',{i:selectedPlot}))garden(undefined,'Watered. The lily will bloom sooner.')
+        },selection)
+        care.className='inline-care';care.disabled=stage(plot,Math.max(s.settled,Date.now()))>=3||!!plot.boost
+        const cut=button('Take cutting',()=>{
+          if(canCut(s,selectedPlot,Date.now())&&command('CUT',{i:selectedPlot}))garden(undefined,'Added one stem to your bag.')
+        },selection)
+        cut.className='inline-cut';cut.disabled=!canCut(s,selectedPlot,Date.now())
+        button('Remove',()=>{if(command('LIFT',{i:selectedPlot}))garden(undefined,'Seed returned to your bag.')},selection).className='inline-remove'
+      }
+    }
+    updateSelectionState=()=>{
+      if(selectedPlot===null)return
+      const plot=s.garden[selectedPlot]
+      const cut=selection.querySelector('.inline-cut')
+      const care=selection.querySelector('.inline-care')
+      if(cut)cut.disabled=!plot||!canCut(s,selectedPlot,Date.now())
+      if(care)care.disabled=!plot||stage(plot,Math.max(s.settled,Date.now()))>=3||!!plot.boost
+    }
+    const rules=document.createElement('div');rules.className='garden-rules'
+    const bloom=surface(16,16);c=bloom.getContext('2d');c.imageSmoothingEnabled=false;c.scale(1.15,1.15);lilyHead(7,9,1)
+    const clock=surface(16,16);c=clock.getContext('2d');c.imageSmoothingEnabled=false
+    oval(8,8,6,6,'#6a8055');oval(8,8,4,4,'#f6f1e7');line(8,8,8,4,'#526a4c',1);line(8,8,11,9,'#526a4c',1)
+    const bloomRule=document.createElement('span');bloomRule.className='garden-rule-bloom';bloomRule.textContent='Bloom in 30s · Earn coins'
+    const cuttingRule=document.createElement('span');cuttingRule.className='garden-rule-cuttings';cuttingRule.textContent='Cuttings regrow in 30m'
+    rules.append(bloom,bloomRule,clock,cuttingRule)
+    controls.append(rules)
+    const footer=document.createElement('div');footer.className='garden-footer';controls.append(footer)
+    const recipesButton=button('All Recipes',orderBook,footer)
+    const book=surface(20,20);c=book.getContext('2d');c.imageSmoothingEnabled=false
+    box(2,3,7,13,'#e4c795','#8a725b');box(11,3,7,13,'#fffaf0','#8a725b');r(9,4,2,12,'#8a725b');r(4,6,3,1,'#a4937c');r(12,6,4,1,'#a4937c')
+    recipesButton.prepend(book)
+    const landscapeButton=button('Landscape',()=>plan('Garden'),footer)
+    const leaf=surface(20,20);c=leaf.getContext('2d');c.imageSmoothingEnabled=false
+    line(6,15,14,5,'#526c4d',2);oval(8,10,4,2,'#83a174');oval(13,7,4,2,'#9aaf83');r(5,14,2,2,'#526c4d')
+    landscapeButton.prepend(leaf)
   }else{
     const p=s.garden[i]
     if(!p){
       openPanel('Plant in plot '+(i+1))
-      paragraph('Choose a seed. Lilies bloom in 30 seconds.')
+      paragraph('Choose a seed · Bloom in 30s.')
       if(s.readyAt[i]>now)paragraph('This plot is resting. Replanting keeps its cutting timer.','sub')
       colors.forEach((v,k)=>{
         const b=button(v+' · '+s.seeds[k]+' seeds',()=>{
           if(command('PLANT',{i,kind:k})){garden(undefined,v+' lily planted.')}
         })
-        const a=surface(26,26);c=a.getContext('2d');lily(13,21,k);b.prepend(a)
+        const a=surface(40,30);c=a.getContext('2d');c.imageSmoothingEnabled=false;c.scale(2,2);lilyHead(10,9,k);b.prepend(a)
+        b.className='seed-choice'
         b.disabled=!s.seeds[k]
       })
     }else{
@@ -265,14 +401,13 @@ function garden(i,message=''){
         if(canCut(s,i,now))button('Take a cutting',()=>{if(command('CUT',{i}))garden(undefined,'Added one stem to your bag.')}).className='primary'
         else paragraph('A fresh cutting will grow here. This bloom keeps earning in the meantime.')
       }
-      paragraph('Removing this lily stops its income. Its seed goes back in your bag.','sub')
+      paragraph('Remove it to stop income and return its seed.','sub')
       button('Remove lily & keep seed',()=>{if(command('LIFT',{i}))garden(undefined,'Seed returned to your bag.')})
     }
-    button('All plots',()=>garden())
+    const back=button('All plots',()=>garden())
+    if(!p)back.className='seed-choice all-plots'
   }
-  const signature=()=>s.garden.map((p,j)=>p?stage(p,Math.max(s.settled,Date.now()))+Number(canCut(s,j,Date.now())):'-').join()
-  const state=signature()
-  refreshPage=()=>{if(signature()!==state)garden(i);else timers.forEach(update=>update())}
+  refreshPage=()=>{timers.forEach(update=>update());updateSummary()}
 }
 function bag(){
   openPanel('Garden bag')

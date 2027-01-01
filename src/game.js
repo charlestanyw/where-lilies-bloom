@@ -10,6 +10,8 @@ let repairing=false,writer=true,releaseWriter,serial=0,commandNotice=false
 let hasStoryMail=false
 let cat,camX,camY,target=null,keys=new Set(),dirty=false,lastSave=0
 let last=0,lastReport=-1,facing='down',pose='',poseUntil=0,walkBeat=0
+const growthFade=Array(6).fill(0)
+const readyFade=Array(6).fill(0)
 let audio,timer,nearby='',arrivalEarnings=0,elapsedAway=0,refreshPage=null
 const motionOff=()=>s.reduce||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 function warn(message){
@@ -320,6 +322,45 @@ function light(){
   const h=new Date().getHours()
   return s.light==='Auto'?(h<6||h>=21?'Night':h<8||h>=18?'Dusk':'Day'):s.light
 }
+function growthMarker(x,y,progress,alpha){
+  if(alpha<=.01)return
+  c.save();c.globalAlpha=alpha
+  const left=Math.round(x)-4,top=Math.round(y)-27
+  const pixel=(px,py,color)=>{c.fillStyle=color;c.fillRect(left+px,top+py,1,1)}
+  const shell='#59463d',glass='#fffaf0',sand='#d7a45f',shade='#b78050'
+  // 9 by 11 hourglass silhouette. Every pixel stays inside [0..8] x [0..10].
+  for(let px=0;px<9;px++){pixel(px,0,shell);pixel(px,10,shell)}
+  for(let py=1;py<10;py++){
+    const inset=Math.min(py,10-py,4)
+    for(let px=inset;px<9-inset;px++)pixel(px,py,px===inset||px===8-inset?shell:glass)
+  }
+  const topRows=Math.round((1-progress)*3)
+  if(topRows>0){
+    for(let row=0;row<topRows;row++){
+      const span=5-2*row
+      for(let px=4-Math.floor(span/2);px<4-Math.floor(span/2)+span;px++)pixel(px,1+row,sand)
+    }
+  }
+  const bottomRows=Math.round(progress*3)
+  if(bottomRows>0){
+    for(let row=0;row<bottomRows;row++){
+      const span=1+2*row
+      for(let px=4-Math.floor(span/2);px<4-Math.floor(span/2)+span;px++)pixel(px,9-row,px===4?shade:sand)
+    }
+  }
+  pixel(4,5,sand)
+  c.restore()
+}
+function readySparkle(x,y,t,alpha){
+  if(alpha<=.01)return
+  const bob=motionOff()?0:Math.round(Math.sin(t*2.2)*1.5)
+  const X=Math.round(x+9),Y=Math.round(y-23+bob)
+  c.save();c.globalAlpha=alpha*.72
+  r(X,Y-3,1,7,'#f0cf8a');r(X-3,Y,7,1,'#f0cf8a')
+  r(X,Y-1,1,3,'#fff1c7');r(X-1,Y,3,1,'#fff1c7')
+  r(X-5,Y-4,1,1,'#fff1c7');r(X+4,Y+4,1,1,'#fff1c7')
+  c.restore()
+}
 function draw(t,moving,dt){
   const w=world.width,h=world.height
   const smooth=motionOff()?1:1-Math.exp(-dt*7)
@@ -339,7 +380,22 @@ function draw(t,moving,dt){
     const now=Math.max(s.settled,Date.now())
     plots.forEach(([x,y],i)=>{
       const p=s.garden[i]
-      if(p)gardenSprite(x,y,p.kind,stage(p,now),s.readyAt[i]>now)
+      if(p){
+        const remaining=Math.max(0,30000-Math.max(0,now-p.time+p.boost))
+        const growing=remaining>0
+        const ready=!growing&&s.readyAt[i]<=now
+        // Proximity keeps the garden quiet. Suppress markers where the player
+        // would occupy the label's small world-space footprint.
+        const playerOverlapsMarker=Math.abs(s.x-x)<15&&s.y>y-34&&s.y<y+8
+        const close=dist(s,x,y-21)<92&&!playerOverlapsMarker
+        const targetAlpha=growing&&close?1:0
+        const readyAlpha=ready&&close?1:0
+        growthFade[i]+=((targetAlpha-growthFade[i])*(motionOff()?1:1-Math.exp(-dt*8)))
+        readyFade[i]+=((readyAlpha-readyFade[i])*(motionOff()?1:1-Math.exp(-dt*5)))
+        gardenSprite(x,y,p.kind,stage(p,now),s.readyAt[i]>now)
+        if(growing)growthMarker(x,y,1-remaining/30000,growthFade[i])
+        else readySparkle(x,y,t,readyFade[i])
+      }
       else {r(x-3,y,7,1,milk);r(x,y-3,1,7,milk)}
     })
     if(s.thankYou==='unread'||hasStoryMail)bow(745,269,t)
@@ -373,8 +429,17 @@ function frame(ms){
 function openPanel(title,html=''){
   $('#welcome').hidden=true
   target=null;flush();refreshPage=null
+  const close=$('#close')
+  dialog.append(close)
+  if(title==='Lily garden'){close.replaceChildren();close.textContent='×'}
+  else if(!close.querySelector('canvas'))close.append(thumbnail('Close'))
   panel.innerHTML='<h2 id="heading" tabindex="-1"></h2>'+html
   panel.firstChild.textContent=title
+  const seedPicker=title.startsWith('Plant in plot ')
+  dialog.classList.toggle('garden-ui',title==='Lily garden'||seedPicker||title.endsWith(' lily'))
+  dialog.classList.toggle('seed-picker',seedPicker)
+  dialog.classList.toggle('garden-menu',title==='Lily garden')
+  if(title==='Lily garden')$('#heading').prepend(thumbnail('Garden',24))
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
   panel.firstChild.focus?.({preventScroll:true})
