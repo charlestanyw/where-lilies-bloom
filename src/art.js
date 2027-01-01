@@ -48,6 +48,22 @@ function lily(x,y,k,h=12,cut=false){
   r(x,z-4,2,6,mid);r(x,z,2,1,gold)
   if(cut){r(x-2,y-6,5,2,'#efe3bb');r(x+2,y-5,2,3,'#efe3bb')}
 }
+function lilyHead(x,y,k){
+  const [dark,mid,light]=petals[k]
+  for(const d of [-1,1]){
+    const length=[7,6,5][k]
+    line(x,y,x+d*length,y-5,dark)
+    line(x,y,x+d*(k+2),y-7,dark)
+    r(x+d*length,y-6,1,1,gold);r(x+d*(k+2),y-7,1,1,gold)
+    line(x,y,x+4*d,y-2,mid,2)
+    r(x+5*d,y-1,2,3,dark)
+    r(x+4*d,y-2,2,2,light)
+    line(x,y,x+3*d,y+3,dark,2)
+    r(x+3*d,y+2,2,2,mid)
+    if(k===1)r(x+3*d,y-4,2,3,mid)
+  }
+  r(x,y-4,2,6,mid);r(x,y,2,1,gold)
+}
 function gardenSprite(x,y,k,stage,cut=false){
   if(stage===3)return lily(x,y,k,14,cut)
   oval(x,y,4,2,'#ac7051')

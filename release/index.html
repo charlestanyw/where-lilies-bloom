@@ -93,6 +93,180 @@ select{appearance:none;padding-right:32px;background:var(--paper) url("data:imag
 .mail-tag {background:var(--rose);color:var(--paper);padding:3px 8px;border-radius:20px;font-size:.8rem}
 .story-card + .letter {font-size:1.1rem;line-height:1.4}
 @media(max-height:500px){.story-card{max-height:90px;object-fit:contain}}
+
+/* Garden menus use a stepped 9-slice wood frame and a compact bitmap-like face. */
+dialog.garden-ui{
+  --garden-frame:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23543a2d' fill-rule='evenodd' d='M2 0H7V1H8V2H9V7H8V8H7V9H2V8H1V7H0V2H1V1H2ZM2 1V2H1V7H2V8H7V7H8V2H7V1Z'/%3E%3C/svg%3E");
+  width:min(425px,95vw);padding:14px;border:7px solid transparent;border-radius:0;
+  border-image-source:var(--garden-frame);border-image-slice:3;border-image-width:7px;border-image-repeat:stretch;
+  background:var(--paper);box-shadow:4px 5px 0 #241d1a70;color:#49372f;
+  font:600 13px/1.35 "Courier New",Courier,monospace;font-variant-numeric:tabular-nums;image-rendering:pixelated
+}
+dialog.garden-ui #panel{font:inherit}
+dialog.garden-ui h2{margin:0 31px 9px 0;color:#355244;font:700 17px/1.2 "Courier New",Courier,monospace;letter-spacing:0}
+dialog.garden-ui p{margin:6px 0;line-height:1.35}
+dialog.garden-ui .sub{color:#6b5140;font:600 11px/1.35 "Courier New",Courier,monospace}
+dialog.garden-ui .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:7px 0}
+dialog.garden-ui .row>*{min-width:0}
+dialog.garden-ui button{
+  min-width:0;min-height:34px;padding:5px 7px;gap:4px;border:5px solid transparent;border-radius:0;
+  border-image-source:var(--garden-frame);border-image-slice:3;border-image-width:5px;border-image-repeat:stretch;
+  background:var(--paper);color:#49372f;box-shadow:none;font:700 12px/1.2 "Courier New",Courier,monospace;
+  image-rendering:pixelated;transition:filter 90ms steps(2),transform 70ms steps(1)
+}
+dialog.garden-ui button:hover:enabled{background:#f3e3bd;filter:brightness(.96)}
+dialog.garden-ui button.primary,dialog.garden-ui button.active{background:#d8e1ba;color:#294b3e}
+dialog.garden-ui button.primary:hover:enabled,dialog.garden-ui button.active:hover:enabled{background:#c8d6a4}
+dialog.garden-ui button:active:enabled{transform:translateY(2px);filter:brightness(.86)}
+dialog.garden-ui button:focus-visible{outline:2px solid #a43b50;outline-offset:2px}
+dialog.garden-ui button:disabled{opacity:.55}
+dialog.garden-ui .plot{min-height:68px;justify-content:center;gap:2px;padding:4px 2px;font-size:11px}
+dialog.garden-ui button canvas{display:block;width:24px;height:24px;flex:none;image-rendering:pixelated;background:#775b42;border:2px solid #543a2d;box-shadow:inset 0 0 0 2px #c7ad7f}
+dialog.garden-ui .plot canvas{display:block;width:28px;height:28px;flex:none;image-rendering:pixelated;background:#775b42;border:2px solid #543a2d;box-shadow:inset 0 0 0 2px #c7ad7f}
+dialog.garden-ui .plot small{font:600 10px/1.15 "Courier New",Courier,monospace;color:#684e3b}
+dialog.garden-ui #close{position:absolute;top:5px;right:5px;width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:0;border-image:none;background:transparent;box-shadow:none;font-size:13px}
+dialog.garden-ui #close canvas{width:34px;height:34px;image-rendering:pixelated;background:transparent;border:0;box-shadow:none}
+dialog.garden-ui.seed-picker .seed-choice{min-height:38px;border:5px solid transparent;border-radius:0;border-image-source:var(--garden-frame);border-image-slice:3;border-image-width:5px;border-image-repeat:stretch;background:var(--paper);color:#49372f;font:700 12px/1.2 "Courier New",Courier,monospace}
+dialog.garden-ui.seed-picker .seed-choice:hover:enabled{background:#f3e3bd;filter:brightness(.96)}
+dialog.garden-ui.seed-picker .seed-choice:active:enabled{transform:translateY(2px);filter:brightness(.86)}
+dialog.garden-ui.seed-picker .seed-choice canvas{width:40px;height:30px;background:transparent;border:0;box-shadow:none;image-rendering:pixelated}
+dialog.garden-ui #panel>button{width:100%;margin-top:6px}
+dialog.garden-menu{--garden-vine:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='20' viewBox='0 0 25 20' shape-rendering='crispEdges'%3E%3Cpath fill='%23577c4e' d='M1 17h4v-3h4v-3h4V7h4V4h5v2h-4v4h-4v4h-4v3H6v2H1z'/%3E%3Cpath fill='%23d07768' d='M17 1h2v2h2v2h-2v2h-2V5h-2V3h2z'/%3E%3Cpath fill='%23f1d49a' d='M18 3h1v1h-1z'/%3E%3Cpath fill='%237d9a5d' d='M8 10H5V8h3v2zm6-5h3V3h-3v2z'/%3E%3C/svg%3E")}
+dialog.garden-menu #panel{position:relative;display:grid;gap:6px}
+dialog.garden-menu #panel::before,dialog.garden-menu #panel::after{content:"";position:absolute;z-index:1;top:0;width:25px;height:20px;background:var(--garden-vine);image-rendering:pixelated;pointer-events:none}
+dialog.garden-menu #panel::before{left:0}
+dialog.garden-menu #panel::after{right:0;transform:scaleX(-1)}
+dialog.garden-menu h2{padding:0 36px 0 22px;margin:0 0 2px;font-size:18px}
+dialog.garden-menu #close{top:1px;right:1px;width:32px;height:32px;border:4px solid transparent;border-image-source:var(--garden-frame);border-image-slice:3;border-image-width:4px;border-image-repeat:stretch;background:#bd8550;box-shadow:2px 2px 0 #754b39}
+dialog.garden-menu #close canvas{width:27px;height:27px}
+dialog.garden-menu .garden-actions{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+dialog.garden-menu .garden-actions:empty{display:none}
+dialog.garden-menu .garden-actions>button{flex:1;min-width:0;width:auto;min-height:32px;padding:4px 6px;font-size:10px}
+dialog.garden-menu .trio-banner{flex-basis:100%;min-height:37px!important;background:#bf655b!important;color:#fff8e8!important;border-image-source:var(--garden-frame);font-size:12px!important;box-shadow:2px 2px 0 #80503b}
+dialog.garden-menu .trio-banner canvas{width:21px;height:21px;background:transparent;border:0;box-shadow:none;image-rendering:pixelated}
+dialog.garden-menu .garden-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+dialog.garden-menu .garden-grid .plot{width:100%;min-height:96px;padding:5px 3px;gap:2px;display:flex;flex-direction:column;justify-content:center;background:#f4e6c8;box-shadow:3px 3px 0 #8c6247;transition:transform 80ms steps(1),filter 80ms steps(2)}
+dialog.garden-menu .garden-grid .plot:hover:enabled{background:#f8edda;transform:translate(-1px,-1px);filter:none}
+dialog.garden-menu .garden-grid .plot:active:enabled{transform:translate(2px,2px);box-shadow:1px 1px 0 #8c6247}
+dialog.garden-menu .garden-grid .plot canvas{width:44px;height:38px;background:transparent;border:0;box-shadow:none;image-rendering:pixelated}
+dialog.garden-menu .garden-grid .plot-timer,dialog.garden-menu .garden-grid .plot-hint{display:block;width:max-content;max-width:100%;padding:2px 5px;border:2px solid #b58d5b;background:#fff5df;color:#654a37;font:700 9px/1.1 "Courier New",Courier,monospace}
+dialog.garden-menu .garden-grid .plot-hint{color:#476047}
+dialog.garden-menu .garden-rules{display:flex;align-items:center;justify-content:center;gap:5px;min-height:25px;padding:3px 6px;border:2px solid #b58a5a;background:#f4e5c6;color:#604a38;font:700 10px/1.2 "Courier New",Courier,monospace;white-space:nowrap}
+dialog.garden-menu .garden-rules canvas{width:18px;height:18px;flex:none;image-rendering:pixelated}
+dialog.garden-menu .garden-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+dialog.garden-menu .garden-footer>button{width:100%;min-height:38px;margin:0;padding:4px 6px;gap:5px;background:#c28c58;color:#fff7e6;border-image-source:var(--garden-frame);font-size:10px;box-shadow:2px 2px 0 #754b39}
+dialog.garden-menu .garden-footer>button:hover:enabled{background:#d4a36a;filter:none}
+dialog.garden-menu .garden-footer>button:active:enabled{transform:translate(2px,2px);box-shadow:none}
+dialog.garden-menu .garden-footer canvas{width:20px;height:20px;flex:none;image-rendering:pixelated}
+@media(max-width:520px){dialog.garden-ui{padding:12px}dialog.garden-ui .row{gap:5px}dialog.garden-ui .plot{min-height:64px}}
+
+/* Clean cream garden sheet with raised planters and compact status badges. */
+dialog.garden-menu{
+  width:min(440px,94vw);padding:16px;border:0;border-radius:18px;background:#f6f1e7;
+  box-shadow:0 14px 40px #1b292534,0 2px 5px #382d2420;color:#473e36;
+  font:500 13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;image-rendering:auto
+}
+dialog.garden-menu #panel{display:grid;gap:8px;position:relative}
+dialog.garden-menu #panel::before,dialog.garden-menu #panel::after{display:none}
+dialog.garden-menu h2{display:flex;align-items:center;gap:8px;margin:0;padding:0 42px 0 0;color:#3f5f48;font:650 20px/1.2 Georgia,serif}
+dialog.garden-menu h2 canvas{width:25px;height:25px;flex:none;image-rendering:pixelated}
+dialog.garden-menu #close{top:0;right:0;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:50%;border-image:none;background:transparent;box-shadow:none;color:#52694f}
+dialog.garden-menu #close canvas{display:none}
+dialog.garden-menu #close::after{content:"×";font:400 29px/1 Georgia,serif}
+dialog.garden-menu #close:hover:enabled{background:#e9e4d9;color:#344d3b}
+dialog.garden-menu .garden-action-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+dialog.garden-menu .garden-action-row button{width:auto;min-height:38px;margin:0;border:0;border-radius:11px;padding:7px 11px;font:600 12px/1.2 system-ui,sans-serif;box-shadow:none}
+dialog.garden-menu .garden-action-row .garden-quest{justify-content:flex-start;background:transparent;color:#56624c;padding-left:3px}
+dialog.garden-menu .garden-action-row .garden-quest:disabled{opacity:.72}
+dialog.garden-menu .garden-action-row .garden-quest canvas{width:20px;height:20px;flex:none;background:transparent;border:0;box-shadow:none;image-rendering:pixelated}
+dialog.garden-menu .garden-action-row .garden-cuttings{background:#56795a;color:#fffdf5;white-space:nowrap}
+dialog.garden-menu .garden-action-row .garden-cuttings:hover:enabled{background:#486a4c;filter:none}
+dialog.garden-menu .garden-action-row .garden-cuttings:disabled{background:#d8d3c8;color:#8d887e;opacity:1}
+dialog.garden-menu .garden-context:not([hidden]){display:flex;gap:6px;flex-wrap:wrap}
+dialog.garden-menu .garden-context button{width:auto;min-height:30px;margin:0;border:1px solid #e1d9cb;border-radius:10px;padding:5px 9px;background:#eee8dc;color:#59664f;font:600 11px/1.2 system-ui,sans-serif}
+dialog.garden-menu .garden-bag{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border:1px solid #e7dfd2;border-radius:12px;background:#eee9df;color:#665d52;font-size:11px;white-space:nowrap}
+dialog.garden-menu .garden-bag>strong{color:#3e5945;font-size:12px}
+dialog.garden-menu .bag-item{display:inline-flex;align-items:center;gap:3px}
+dialog.garden-menu .bag-item canvas{width:16px;height:16px;flex:none;image-rendering:pixelated}
+dialog.garden-menu .garden-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+dialog.garden-menu .garden-grid .plot-card{
+  position:relative;width:100%;min-width:0;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:8px 4px 7px;border:1px solid #ebe4d9;border-radius:14px;background:#fbf8f1;color:#56483d;
+  box-shadow:0 3px 9px #51423312;font:inherit;transition:transform 110ms ease,box-shadow 110ms ease,background 110ms ease
+}
+dialog.garden-menu .garden-grid .plot-card:hover:enabled{background:#fffdf8;transform:translateY(-2px);box-shadow:0 5px 12px #5142331c}
+dialog.garden-menu .garden-grid .plot-card:active:enabled{transform:translateY(1px);box-shadow:0 1px 3px #51423318}
+dialog.garden-menu .plot-index{position:absolute;top:7px;left:9px;color:#a39a8c;font:500 9px/1 system-ui,sans-serif}
+dialog.garden-menu .plot-card canvas{width:52px;height:48px;flex:none;background:transparent;border:0;box-shadow:none;image-rendering:pixelated}
+dialog.garden-menu .plot-variety{color:#51483f;font:600 12px/1.2 system-ui,sans-serif}
+dialog.garden-menu .plot-status{display:inline-block;min-width:45px;margin-top:3px;padding:3px 8px;border-radius:999px;background:#ece8df;color:#72695f;text-align:center;font:600 10px/1.15 system-ui,sans-serif}
+dialog.garden-menu .plot-status.ready{background:#dce9d8;color:#47744c}
+dialog.garden-menu .plot-status.plant{background:#ece9e1;color:#667254}
+dialog.garden-menu .garden-rules{display:flex;align-items:center;justify-content:center;gap:6px;min-height:26px;padding:4px 7px;border:0;border-radius:9px;background:#eee9df;color:#746b60;font:500 10px/1.2 system-ui,sans-serif;white-space:nowrap}
+dialog.garden-menu .garden-rules canvas{width:15px;height:15px;flex:none;image-rendering:pixelated}
+dialog.garden-menu .garden-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+dialog.garden-menu .garden-footer>button{width:100%;min-width:0;min-height:36px;margin:0;border:1px solid #e2dacc;border-radius:11px;padding:7px 9px;gap:6px;background:#eee9df;color:#52634f;box-shadow:none;font:600 11px/1.2 system-ui,sans-serif}
+dialog.garden-menu .garden-footer>button:hover:enabled{background:#e8e2d6;filter:none}
+dialog.garden-menu .garden-footer>button:active:enabled{transform:translateY(1px);box-shadow:none}
+dialog.garden-menu .garden-footer canvas{width:18px;height:18px;flex:none;image-rendering:pixelated}
+@media(max-width:420px){dialog.garden-menu{padding:13px}dialog.garden-menu .garden-grid{gap:6px}dialog.garden-menu .garden-grid .plot-card{min-height:110px}dialog.garden-menu .garden-bag{gap:3px;padding-inline:6px;font-size:9px}dialog.garden-menu .bag-item canvas{width:14px;height:14px}dialog.garden-menu .garden-rules{font-size:9px;gap:4px}}
+
+/* Keep the garden overview in the same stepped pixel frame as plot details. */
+dialog.garden-menu{
+  width:min(425px,95vw);padding:14px;border:7px solid transparent;border-radius:0;
+  border-image-source:var(--garden-frame);border-image-slice:3;border-image-width:7px;border-image-repeat:stretch;
+  background:var(--paper);box-shadow:4px 5px 0 #241d1a70;color:#49372f;
+  font:600 13px/1.35 "Courier New",Courier,monospace;image-rendering:pixelated
+}
+dialog.garden-menu #panel{display:grid;gap:6px;position:relative}
+dialog.garden-menu #panel::before,dialog.garden-menu #panel::after{display:none}
+dialog.garden-menu h2{display:flex;align-items:center;gap:7px;margin:0 37px 7px 0;padding:0;color:#355244;font:700 17px/1.2 "Courier New",Courier,monospace;letter-spacing:0}
+dialog.garden-menu h2 canvas{width:24px;height:24px;flex:none;image-rendering:pixelated}
+dialog.garden-menu #close{position:absolute;top:-4px;right:-4px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:0;border-image:none;background:transparent;box-shadow:none;color:#49372f}
+dialog.garden-menu #close canvas{display:none}
+dialog.garden-menu #close::after{content:"×";font:700 22px/1 "Courier New",Courier,monospace}
+dialog.garden-menu #close:hover:enabled{background:transparent;color:#7f4438}
+dialog.garden-menu .garden-action-row{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:6px}
+dialog.garden-menu .garden-action-row button{min-width:0;min-height:34px;margin:0;padding:5px 7px;border:5px solid transparent;border-radius:0;border-image-source:var(--garden-frame);border-image-slice:3;border-image-width:5px;border-image-repeat:stretch;background:var(--paper);color:#49372f;box-shadow:none;font:700 11px/1.2 "Courier New",Courier,monospace}
+dialog.garden-menu .garden-action-row .garden-quest{justify-content:flex-start;background:#f1e5cd;color:#536448}
+dialog.garden-menu .garden-action-row .garden-quest canvas{width:18px;height:18px;flex:none;background:transparent;border:0;box-shadow:none;image-rendering:pixelated}
+dialog.garden-menu .garden-action-row .garden-cuttings{background:#d8e1ba;color:#294b3e;white-space:nowrap}
+dialog.garden-menu .garden-action-row .garden-cuttings:hover:enabled{background:#c8d6a4;filter:none}
+dialog.garden-menu .garden-action-row .garden-cuttings:disabled{background:#d8d0bf;color:#857b6a;opacity:.7}
+dialog.garden-menu .garden-context:not([hidden]){display:flex;gap:5px;flex-wrap:wrap}
+dialog.garden-menu .garden-context button{min-height:30px;margin:0;padding:4px 7px;border:4px solid transparent;border-radius:0;border-image-source:var(--garden-frame);border-image-slice:3;border-image-width:4px;border-image-repeat:stretch;background:var(--paper);color:#49372f;font:700 10px/1.2 "Courier New",Courier,monospace}
+dialog.garden-menu .garden-bag{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 7px;border:2px solid #b58a5a;border-radius:0;background:#f1e5cd;color:#604a38;font:600 10px/1.2 "Courier New",Courier,monospace;white-space:nowrap}
+dialog.garden-menu .garden-bag{font-variant-numeric:tabular-nums}
+dialog.garden-menu .garden-bag>strong{color:#355244;font-weight:700}
+dialog.garden-menu .bag-item{display:inline-flex;align-items:center;gap:2px}
+dialog.garden-menu .bag-item canvas{width:16px;height:16px;flex:none;image-rendering:pixelated}
+dialog.garden-menu .garden-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+dialog.garden-menu .garden-grid .plot-card{position:relative;width:100%;min-width:0;min-height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 3px 5px;border:5px solid transparent;border-radius:0;border-image-source:var(--garden-frame);border-image-slice:3;border-image-width:5px;border-image-repeat:stretch;background:#f4e6c8;color:#49372f;box-shadow:2px 2px 0 #8c6247;font:inherit;font-variant-numeric:tabular-nums;transition:transform 70ms steps(1),filter 80ms steps(2)}
+dialog.garden-menu .garden-grid .plot-card.empty{background:#fff7e6;border-image-source:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%239aab7d' fill-rule='evenodd' d='M2 0H7V1H8V2H9V7H8V8H7V9H2V8H1V7H0V2H1V1H2ZM2 1V2H1V7H2V8H7V7H8V2H7V1Z'/%3E%3C/svg%3E")}
+dialog.garden-menu .garden-grid .plot-card.selected{background:#e8edcf;box-shadow:inset 0 0 0 2px #87976a,2px 2px 0 #8c6247}
+dialog.garden-menu .garden-grid .plot-card:hover:enabled{background:#fff1d2;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #8c6247;filter:none}
+dialog.garden-menu .garden-grid .plot-card:active:enabled{background:#e9d5ad;transform:translate(2px,2px);box-shadow:none}
+dialog.garden-menu .plot-index{position:absolute;top:5px;left:7px;color:#8b7967;font:600 9px/1 "Courier New",Courier,monospace}
+dialog.garden-menu .plot-card canvas{width:46px;height:42px;flex:none;background:transparent;border:0;box-shadow:none;image-rendering:pixelated}
+dialog.garden-menu .plot-variety{color:#49372f;font:700 11px/1.2 "Courier New",Courier,monospace}
+dialog.garden-menu .plot-status{display:inline-block;min-width:45px;margin-top:3px;padding:2px 5px;border:2px solid #b58a5a;border-radius:0;background:#fff7e6;color:#684e3b;text-align:center;font:700 9px/1.1 "Courier New",Courier,monospace;font-variant-numeric:tabular-nums}
+dialog.garden-menu .plot-status.ready{border-color:#6d8b58;background:#d8e1ba;color:#355244}
+dialog.garden-menu .plot-status.plant{border-color:#9aab7d;background:#e8edcf;color:#496344}
+dialog.garden-menu .garden-selection{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:5px;border:2px solid #b58a5a;background:#f1e5cd;color:#604a38;font:700 10px/1.2 "Courier New",Courier,monospace}
+dialog.garden-menu .garden-selection[hidden]{display:none}
+dialog.garden-menu .garden-selection>strong{margin:0 4px}
+dialog.garden-menu .garden-selection>button{width:auto;min-height:30px;margin:0;padding:3px 5px;font-size:9px}
+dialog.garden-menu .garden-selection>button.inline-remove{background:#f1e5cd;color:#80504a}
+dialog.garden-menu .garden-selection>button.inline-remove:hover:enabled{background:#f3e3bd}
+dialog.garden-menu .garden-selection canvas{width:17px;height:17px;flex:none;background:transparent;border:0;box-shadow:none;image-rendering:pixelated}
+dialog.garden-menu .garden-rules{display:flex;align-items:center;justify-content:center;gap:5px;min-height:24px;padding:3px 5px;border:2px solid #b58a5a;border-radius:0;background:#f1e5cd;color:#604a38;font:700 9px/1.2 "Courier New",Courier,monospace;white-space:normal;text-align:center}
+dialog.garden-menu .garden-rules canvas{width:15px;height:15px;flex:none;image-rendering:pixelated}
+dialog.garden-menu .garden-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+dialog.garden-menu .garden-footer>button{width:100%;min-width:0;min-height:34px;margin:0;padding:4px 5px;gap:4px;border:5px solid transparent;border-radius:0;border-image-source:var(--garden-frame);border-image-slice:3;border-image-width:5px;border-image-repeat:stretch;background:#e4d4ae;color:#49372f;box-shadow:2px 2px 0 #8c6247;font:700 10px/1.2 "Courier New",Courier,monospace}
+dialog.garden-menu .garden-footer>button:hover:enabled{background:#f3e3bd;filter:none}
+dialog.garden-menu .garden-footer>button:active:enabled{transform:translate(2px,2px);box-shadow:none}
+dialog.garden-menu .garden-footer canvas{width:18px;height:18px;flex:none;image-rendering:pixelated}
+@media(max-width:420px){dialog.garden-menu{padding:12px}dialog.garden-menu .garden-grid{gap:5px}dialog.garden-menu .garden-grid .plot-card{min-height:100px}dialog.garden-menu .garden-bag{font-size:9px;gap:2px;padding:4px}dialog.garden-menu .garden-rules{font-size:8px;gap:3px}dialog.garden-menu .garden-action-row{grid-template-columns:1fr}dialog.garden-menu .garden-action-row button{justify-content:center}}
 #welcome {
   position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
   width:max-content;max-width:min(430px,95vw);background:var(--paper);
@@ -106,6 +280,54 @@ select{appearance:none;padding-right:32px;background:var(--paper) url("data:imag
 #settings.cloud-review::after{content:'';position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--rose);border:2px solid var(--paper)}
 #panel .save-code{display:grid;gap:6px;margin-top:18px}
 #panel .private-code{width:100%;margin-top:12px;font-family:monospace}
+
+dialog.garden-menu{width:min(860px,95vw);max-height:90vh;overflow-y:auto}
+dialog.garden-menu #panel{display:block}
+dialog.garden-menu .garden-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:stretch;gap:12px}
+dialog.garden-menu .garden-controls,dialog.garden-menu .garden-plots{display:grid;align-content:start;gap:8px;min-width:0;padding:10px;border:1px solid #d3c1a3;background:#f4e6c8}
+dialog.garden-menu .garden-controls{display:flex;flex-direction:column}
+dialog.garden-menu .garden-panel-header{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:32px}
+dialog.garden-menu .garden-panel-header #heading{flex:1;min-width:0;margin:0;padding:0;font-size:16px}
+dialog.garden-menu .garden-panel-header #close{position:static;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;color:#49372f;font:700 22px/1 "Courier New",Courier,monospace}
+dialog.garden-menu .garden-panel-header #close::after{content:none}
+dialog.garden-menu .garden-panel-header #close:hover:enabled{background:transparent;color:#7f4438}
+dialog.garden-menu .garden-controls>.notice{margin:0}
+dialog.garden-menu .garden-action-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+dialog.garden-menu .garden-action-row>button{display:flex;align-items:center;justify-content:center;width:100%;min-height:36px}
+dialog.garden-menu .garden-context:empty{display:none}
+dialog.garden-menu .garden-context button{flex:1 1 auto;min-width:0}
+dialog.garden-menu .garden-bag{flex-wrap:wrap;justify-content:space-between;white-space:normal}
+dialog.garden-menu .plots-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+dialog.garden-menu .plots-header h3{margin:0;color:#355244;font:700 15px/1.2 "Courier New",Courier,monospace}
+dialog.garden-menu .planted-count{flex:none;padding:3px 7px;border:2px solid #b58a5a;background:#fff7e6;color:#604a38;font:700 10px/1.1 "Courier New",Courier,monospace;font-variant-numeric:tabular-nums}
+dialog.garden-menu .garden-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+dialog.garden-menu .garden-grid .plot-card{min-height:100px}
+dialog.garden-menu .garden-grid .plot-card.empty{border:2px dashed #9aab7d;border-image:none;background:#fff7e6;box-shadow:inset 0 2px 6px #8c62471a}
+dialog.garden-menu .garden-grid .plot-card.empty:hover:enabled{background:#fff1d2;box-shadow:inset 0 2px 6px #8c62471a,2px 2px 0 #8c6247}
+dialog.garden-menu .garden-selection{margin-top:0}
+dialog.garden-menu .garden-controls>.garden-rules{justify-content:flex-start;gap:5px;min-height:0;margin-top:auto;padding:7px 0 0;border:0;border-top:1px solid #d3c1a3;background:transparent;text-align:left}
+dialog.garden-menu .garden-rule-bloom,dialog.garden-menu .garden-rule-cuttings{min-width:0}
+dialog.garden-menu .garden-controls>.garden-footer{margin-top:14px}
+dialog.garden-menu .garden-rules canvas{width:14px;height:14px}
+dialog.garden-menu .garden-footer{gap:6px}
+@media(max-width:640px){
+  dialog.garden-menu{width:min(520px,95vw);padding:12px}
+  dialog.garden-menu .garden-layout{grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}
+  dialog.garden-menu .garden-controls{display:contents}
+  dialog.garden-menu .garden-panel-header{order:1}
+  dialog.garden-menu .garden-controls>.notice{order:2}
+  dialog.garden-menu .garden-action-row{order:3}
+  dialog.garden-menu .garden-context{order:4}
+  dialog.garden-menu .garden-bag{order:5}
+  dialog.garden-menu .garden-plots{order:6}
+  dialog.garden-menu .garden-rules{order:7;margin-top:4px}
+  dialog.garden-menu .garden-footer{order:8;margin-top:4px}
+  dialog.garden-menu .garden-controls>.garden-rules{margin-top:4px}
+  dialog.garden-menu .garden-controls>.garden-footer{margin-top:4px}
+  dialog.garden-menu .garden-plots{padding:9px}
+  dialog.garden-menu .garden-grid{gap:5px}
+  dialog.garden-menu .garden-grid .plot-card{min-height:92px}
+}
 
 </style>
 <style>
@@ -249,7 +471,7 @@ dialog.building {
 }
 
 </style>
-<meta name="game-release" content="5abc44a06b345ca8">
+<meta name="game-release" content="768d7d5899628f48">
 </head>
 <body>
 <canvas id="world" aria-label="Walk with the arrow keys or tap a path. Use Map to visit places or find your cat."></canvas>
@@ -1041,6 +1263,22 @@ function lily(x,y,k,h=12,cut=false){
   }
   r(x,z-4,2,6,mid);r(x,z,2,1,gold)
   if(cut){r(x-2,y-6,5,2,'#efe3bb');r(x+2,y-5,2,3,'#efe3bb')}
+}
+function lilyHead(x,y,k){
+  const [dark,mid,light]=petals[k]
+  for(const d of [-1,1]){
+    const length=[7,6,5][k]
+    line(x,y,x+d*length,y-5,dark)
+    line(x,y,x+d*(k+2),y-7,dark)
+    r(x+d*length,y-6,1,1,gold);r(x+d*(k+2),y-7,1,1,gold)
+    line(x,y,x+4*d,y-2,mid,2)
+    r(x+5*d,y-1,2,3,dark)
+    r(x+4*d,y-2,2,2,light)
+    line(x,y,x+3*d,y+3,dark,2)
+    r(x+3*d,y+2,2,2,mid)
+    if(k===1)r(x+3*d,y-4,2,3,mid)
+  }
+  r(x,y-4,2,6,mid);r(x,y,2,1,gold)
 }
 function gardenSprite(x,y,k,stage,cut=false){
   if(stage===3)return lily(x,y,k,14,cut)
@@ -1908,10 +2146,10 @@ function recipes(){
     return {title,need,price,recipe,missing,short:missing.reduce((a,b)=>a+b,0)}
   }).sort((a,b)=>a.short-b.short||b.price-a.price)
 }
-function bouquetLink(){
+function bouquetLink(parent=panel){
   const best=recipes()[0]
-  if(!best.short)return button('Wrap '+best.title+' · '+best.price+' coins',()=>wrapMenu(best.recipe))
-  return button('See bouquet recipes',orderBook)
+  if(!best.short)return button('Wrap '+best.title+' · '+best.price+' coins',()=>wrapMenu(best.recipe),parent)
+  return button('See bouquet recipes',orderBook,parent)
 }
 function shop(message=''){
   if(writer&&!locked)report()
@@ -2042,70 +2280,206 @@ function cuttingLabel(i){
 }
 // Keep a shortcut back to the chosen order while the player gathers stems.
 let gardenOrder=null
-function gardenRequest(){
-  if(!gardenOrder)return
-  const item=storyOrders(s).find(entry=>entry.id===gardenOrder.id&&entry.seen)
+function gardenRequest(parent=panel){
+  const request=gardenOrder||storyOrders(s).find(entry=>entry.seen)
+  if(!request)return
+  const item=storyOrders(s).find(entry=>entry.id===request.id&&entry.seen)
   if(!item){gardenOrder=null;return}
-  const {recipe,paper}=gardenOrder
-  if(recipe===null)return button('Resume '+storyTitle(item.id),()=>orderBook(item))
+  const {recipe,paper}=request
+  if(recipe===null)return button('Resume '+storyTitle(item.id),()=>orderBook(item),parent)
   const {title,missing,short}=recipes().find(entry=>entry.recipe===recipe)
   if(short){
     const needs=missing.map((n,k)=>n?n+' '+colors[k]:'').filter(Boolean)
-    paragraph(storyTitle(item.id)+' · Still needed for '+title+' · '+needs.join(' and '),'sub')
+    const note=storyTitle(item.id)+' · Still needed for '+title+' · '+needs.join(' and ')
+    const b=button('Resume '+storyTitle(item.id),()=>wrapMenu(recipe,paper,item),parent)
+    b.title=note
+    b.setAttribute('aria-label','Resume '+storyTitle(item.id)+'. '+note)
+    return
   }
-  const b=button('Resume '+storyTitle(item.id),()=>wrapMenu(recipe,paper,item))
+  const b=button('Resume '+storyTitle(item.id),()=>wrapMenu(recipe,paper,item),parent)
   if(!short)b.className='primary'
 }
 function garden(i,message=''){
   const now=Math.max(Date.now(),s.settled)
   const timers=[]
+  let updateSummary=()=>{}
+  let updateSelectionState=()=>{}
+  let selectedPlot=null
   function countdown(label,j){
-    const update=()=>{label.textContent=cuttingLabel(j)}
+    const update=()=>{
+      if(canCut(s,j,Date.now())){label.textContent='Ready';label.className='plot-status ready'}
+      else{
+        const seconds=Math.max(0,Math.ceil((cuttingTime(j)-Math.max(Date.now(),s.settled))/1000))
+        label.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+        label.className='plot-status countdown'
+      }
+      const card=label.closest?.('.plot-card')
+      if(card){
+        card.setAttribute('aria-label',`Plot ${j+1}: ${s.garden[j]?colors[s.garden[j].kind]+', '+label.textContent:'Empty, plant a seed'}`)
+        const plot=s.garden[j],image=card.querySelector('canvas')
+        if(plot&&image){
+          const frame=stage(plot,Math.max(s.settled,Date.now()))+':'+Number(canCut(s,j,Date.now()))
+          if(image.dataset.frame!==frame){
+            const ctx=image.getContext('2d');ctx.clearRect(0,0,image.width,image.height);c=ctx
+            oval(24,40,14,3,'#927655');gardenSprite(24,38,plot.kind,stage(plot,Math.max(s.settled,Date.now())),!canCut(s,j,Date.now()))
+            image.dataset.frame=frame
+          }
+        }
+      }
+      updateSelectionState()
+    }
     timers.push(update);update()
   }
   if(i===undefined){
     openPanel('Lily garden')
-    if(message)paragraph(message,'notice')
+    const layout=document.createElement('div');layout.className='garden-layout'
+    const controls=document.createElement('section');controls.className='garden-controls';controls.setAttribute('aria-label','Garden controls')
+    const plotsPanel=document.createElement('section');plotsPanel.className='garden-plots';plotsPanel.setAttribute('aria-label','Plots')
+    const header=document.createElement('div');header.className='garden-panel-header'
+    header.append($('#heading'),$('#close'));controls.append(header)
+    panel.append(layout);layout.append(controls,plotsPanel)
+    if(message){const notice=document.createElement('p');notice.className='notice';notice.textContent=message;controls.append(notice)}
     const trio=s.garden.filter(v=>!v).length>=3&&s.seeds.every(n=>n>0)
     const count=s.garden.filter((_,j)=>canCut(s,j,now)).length
-    const ready=!recipes()[0].short
-    if(count)button('Take cuttings · '+count,()=>{
-      if(command('CUT_ALL'))garden(undefined,count===1?'One stem in your bag.':'Added '+count+' stems to your bag.')
-    }).className='primary'
-    gardenRequest()
-    if(ready)bouquetLink().className=count||gardenOrder?'':'primary'
-    else if(s.flowers.some(Boolean))paragraph('Stems in your bag · '+colors.map((v,k)=>v+' '+s.flowers[k]).join(' · '),'sub')
-    if(trio)button('Plant 3 lilies · one of each',()=>{
-      if(command('PLANT_TRIO'))garden(undefined,'Tap a lily to water it. Take cuttings when ready.')
-    }).className=count||ready?'':'primary'
-    if(!s.garden.some(Boolean))paragraph('One of each colour makes a Lake bouquet worth 24 coins. Or tap an empty plot to choose a seed.','sub')
-    let a
-    plots.forEach((_,j)=>{
-      if(j%3===0)a=row()
-      const p=s.garden[j],st=p?stage(p,now):0
-      const b=button(p?colors[p.kind]:'Plot '+(j+1),()=>garden(j),a)
-      const label=document.createElement('small')
-      if(p)countdown(label,j)
-      else label.textContent='Empty'
-      const image=surface(30,30);c=image.getContext('2d')
-      if(p){oval(15,24,11,4,wood);gardenSprite(15,23,p.kind,st,!canCut(s,j,now))}
-      else {oval(15,19,12,6,wood);r(12,19,7,1,milk);r(15,16,1,7,milk)}
-      b.prepend(image);b.append(label);b.className='plot'
+    const actionRow=document.createElement('div');actionRow.className='garden-action-row';controls.append(actionRow)
+    const quest=button('Plant 3 lilies · one of each',()=>{
+      if(trio&&command('PLANT_TRIO'))garden(undefined,'Tap a lily to water it. Take cuttings when ready.')
+    },actionRow)
+    quest.className='garden-quest';quest.disabled=!trio;quest.prepend(thumbnail('Garden',18))
+    const take=button('✂ Take cuttings · '+count,()=>{
+      const available=s.garden.filter((_,j)=>canCut(s,j,Date.now())).length
+      if(available&&command('CUT_ALL'))garden(undefined,available===1?'One stem in your bag.':'Added '+available+' stems to your bag.')
+    },actionRow)
+    take.className='garden-cuttings primary';take.disabled=count===0
+    const context=document.createElement('div');context.className='garden-context';controls.append(context)
+    let contextState=null
+    function refreshContext(){
+      const request=gardenOrder||storyOrders(s).find(entry=>entry.seen)
+      const canWrap=!recipes()[0].short
+      const key=[request?.id||'',request?.recipe??'',canWrap].join('|')
+      if(key===contextState)return
+      contextState=key;context.replaceChildren()
+      gardenRequest(context)
+      if(canWrap){const wrap=bouquetLink(context);wrap.className='garden-wrap'}
+      context.hidden=!context.childElementCount
+    }
+    updateSummary=()=>{
+      const canPlantTrio=s.garden.filter(v=>!v).length>=3&&s.seeds.every(n=>n>0)
+      quest.disabled=!canPlantTrio
+      const readyCount=s.garden.filter((_,j)=>canCut(s,j,Date.now())).length
+      take.textContent='✂ Take cuttings · '+readyCount;take.disabled=readyCount===0
+      planted.textContent=s.garden.filter(Boolean).length+'/6 planted'
+      refreshContext()
+    }
+    refreshContext()
+    const bag=document.createElement('div');bag.className='garden-bag';controls.append(bag)
+    const bagTitle=document.createElement('strong');bagTitle.textContent='Bag:';bag.append(bagTitle)
+    colors.forEach((name,k)=>{
+      const item=document.createElement('span');item.className='bag-item'
+      const flower=surface(18,18);c=flower.getContext('2d');c.imageSmoothingEnabled=false;c.scale(1.25,1.25);lilyHead(7,9,k)
+      item.append(flower,document.createTextNode(name+' '+s.flowers[k]));bag.append(item)
     })
-    paragraph('Lilies bloom in 30 seconds. Cuttings grow back every 30 minutes. Blooms keep earning coins.','sub')
-    button('All bouquet recipes',orderBook)
-    button('Landscape garden',()=>plan('Garden'))
+    const plotHeader=document.createElement('div');plotHeader.className='plots-header'
+    const plotTitle=document.createElement('h3');plotTitle.textContent='Plots'
+    const planted=document.createElement('span');planted.className='planted-count'
+    planted.textContent=s.garden.filter(Boolean).length+'/6 planted'
+    plotHeader.append(plotTitle,planted);plotsPanel.append(plotHeader)
+    const grid=document.createElement('div');grid.className='garden-grid';plotsPanel.append(grid)
+    plots.forEach((_,j)=>{
+      const p=s.garden[j],st=p?stage(p,now):0
+      const b=button('',()=>{
+        selectedPlot=selectedPlot===j?null:j
+        grid.querySelectorAll('.plot-card').forEach((card,k)=>{
+          const active=k===selectedPlot
+          card.classList.toggle('selected',active);card.setAttribute('aria-pressed',String(active))
+        })
+        renderSelection()
+      },grid);b.className='plot plot-card'+(p?' planted':' empty')
+      const index=document.createElement('span');index.className='plot-index';index.textContent='#'+(j+1)
+      const image=surface(48,44);c=image.getContext('2d');c.imageSmoothingEnabled=false
+      if(p){oval(24,40,14,3,'#927655');gardenSprite(24,38,p.kind,st,!canCut(s,j,now));image.dataset.frame=st+':'+Number(canCut(s,j,now))}
+      else{
+        oval(24,38,13,3,'#e6dfd2')
+        line(24,35,24,25,'#879775',2)
+        oval(20,29,4,2,'#a0ad88');oval(28,26,4,2,'#a0ad88')
+        r(23,23,2,2,'#d6bd85')
+      }
+      image.setAttribute('aria-hidden','true')
+      const variety=document.createElement('strong');variety.className='plot-variety';variety.textContent=p?colors[p.kind]:'Empty'
+      const status=document.createElement('small')
+      if(p)countdown(status,j)
+      else{status.textContent='+ Plant';status.className='plot-status plant'}
+      b.append(index,image,variety,status)
+      b.setAttribute('aria-pressed','false')
+      b.setAttribute('aria-label',`Plot ${j+1}: ${p?colors[p.kind]+', '+status.textContent:'Empty, plant a seed'}`)
+    })
+    const selection=document.createElement('div');selection.className='garden-selection';plotsPanel.append(selection)
+    function renderSelection(){
+      selection.replaceChildren()
+      if(selectedPlot===null){selection.hidden=true;return}
+      selection.hidden=false
+      const plot=s.garden[selectedPlot]
+      if(!plot){
+        selection.classList.add('seed-selection')
+        const label=document.createElement('strong');label.textContent='Plant plot '+(selectedPlot+1);selection.append(label)
+        colors.forEach((name,k)=>{
+          const choose=button(name+' · '+s.seeds[k],()=>{
+            if(command('PLANT',{i:selectedPlot,kind:k}))garden(undefined,name+' lily planted.')
+          },selection)
+          choose.className='inline-seed';choose.disabled=!s.seeds[k]
+          const flower=surface(18,18);c=flower.getContext('2d');c.imageSmoothingEnabled=false;c.scale(1.25,1.25);lilyHead(7,9,k);choose.prepend(flower)
+        })
+      }else{
+        selection.classList.remove('seed-selection')
+        const label=document.createElement('strong');label.textContent=colors[plot.kind]+' · Plot '+(selectedPlot+1);selection.append(label)
+        const care=button('Care',()=>{
+          if(stage(plot,Math.max(s.settled,Date.now()))<3&&!plot.boost&&command('WATER',{i:selectedPlot}))garden(undefined,'Watered. The lily will bloom sooner.')
+        },selection)
+        care.className='inline-care';care.disabled=stage(plot,Math.max(s.settled,Date.now()))>=3||!!plot.boost
+        const cut=button('Take cutting',()=>{
+          if(canCut(s,selectedPlot,Date.now())&&command('CUT',{i:selectedPlot}))garden(undefined,'Added one stem to your bag.')
+        },selection)
+        cut.className='inline-cut';cut.disabled=!canCut(s,selectedPlot,Date.now())
+        button('Remove',()=>{if(command('LIFT',{i:selectedPlot}))garden(undefined,'Seed returned to your bag.')},selection).className='inline-remove'
+      }
+    }
+    updateSelectionState=()=>{
+      if(selectedPlot===null)return
+      const plot=s.garden[selectedPlot]
+      const cut=selection.querySelector('.inline-cut')
+      const care=selection.querySelector('.inline-care')
+      if(cut)cut.disabled=!plot||!canCut(s,selectedPlot,Date.now())
+      if(care)care.disabled=!plot||stage(plot,Math.max(s.settled,Date.now()))>=3||!!plot.boost
+    }
+    const rules=document.createElement('div');rules.className='garden-rules'
+    const bloom=surface(16,16);c=bloom.getContext('2d');c.imageSmoothingEnabled=false;c.scale(1.15,1.15);lilyHead(7,9,1)
+    const clock=surface(16,16);c=clock.getContext('2d');c.imageSmoothingEnabled=false
+    oval(8,8,6,6,'#6a8055');oval(8,8,4,4,'#f6f1e7');line(8,8,8,4,'#526a4c',1);line(8,8,11,9,'#526a4c',1)
+    const bloomRule=document.createElement('span');bloomRule.className='garden-rule-bloom';bloomRule.textContent='Bloom in 30s · Earn coins'
+    const cuttingRule=document.createElement('span');cuttingRule.className='garden-rule-cuttings';cuttingRule.textContent='Cuttings regrow in 30m'
+    rules.append(bloom,bloomRule,clock,cuttingRule)
+    controls.append(rules)
+    const footer=document.createElement('div');footer.className='garden-footer';controls.append(footer)
+    const recipesButton=button('All Recipes',orderBook,footer)
+    const book=surface(20,20);c=book.getContext('2d');c.imageSmoothingEnabled=false
+    box(2,3,7,13,'#e4c795','#8a725b');box(11,3,7,13,'#fffaf0','#8a725b');r(9,4,2,12,'#8a725b');r(4,6,3,1,'#a4937c');r(12,6,4,1,'#a4937c')
+    recipesButton.prepend(book)
+    const landscapeButton=button('Landscape',()=>plan('Garden'),footer)
+    const leaf=surface(20,20);c=leaf.getContext('2d');c.imageSmoothingEnabled=false
+    line(6,15,14,5,'#526c4d',2);oval(8,10,4,2,'#83a174');oval(13,7,4,2,'#9aaf83');r(5,14,2,2,'#526c4d')
+    landscapeButton.prepend(leaf)
   }else{
     const p=s.garden[i]
     if(!p){
       openPanel('Plant in plot '+(i+1))
-      paragraph('Choose a seed. Lilies bloom in 30 seconds.')
+      paragraph('Choose a seed · Bloom in 30s.')
       if(s.readyAt[i]>now)paragraph('This plot is resting. Replanting keeps its cutting timer.','sub')
       colors.forEach((v,k)=>{
         const b=button(v+' · '+s.seeds[k]+' seeds',()=>{
           if(command('PLANT',{i,kind:k})){garden(undefined,v+' lily planted.')}
         })
-        const a=surface(26,26);c=a.getContext('2d');lily(13,21,k);b.prepend(a)
+        const a=surface(40,30);c=a.getContext('2d');c.imageSmoothingEnabled=false;c.scale(2,2);lilyHead(10,9,k);b.prepend(a)
+        b.className='seed-choice'
         b.disabled=!s.seeds[k]
       })
     }else{
@@ -2121,14 +2495,13 @@ function garden(i,message=''){
         if(canCut(s,i,now))button('Take a cutting',()=>{if(command('CUT',{i}))garden(undefined,'Added one stem to your bag.')}).className='primary'
         else paragraph('A fresh cutting will grow here. This bloom keeps earning in the meantime.')
       }
-      paragraph('Removing this lily stops its income. Its seed goes back in your bag.','sub')
+      paragraph('Remove it to stop income and return its seed.','sub')
       button('Remove lily & keep seed',()=>{if(command('LIFT',{i}))garden(undefined,'Seed returned to your bag.')})
     }
-    button('All plots',()=>garden())
+    const back=button('All plots',()=>garden())
+    if(!p)back.className='seed-choice all-plots'
   }
-  const signature=()=>s.garden.map((p,j)=>p?stage(p,Math.max(s.settled,Date.now()))+Number(canCut(s,j,Date.now())):'-').join()
-  const state=signature()
-  refreshPage=()=>{if(signature()!==state)garden(i);else timers.forEach(update=>update())}
+  refreshPage=()=>{timers.forEach(update=>update());updateSummary()}
 }
 function bag(){
   openPanel('Garden bag')
@@ -3507,8 +3880,17 @@ function frame(ms){
 function openPanel(title,html=''){
   $('#welcome').hidden=true
   target=null;flush();refreshPage=null
+  const close=$('#close')
+  dialog.append(close)
+  if(title==='Lily garden'){close.replaceChildren();close.textContent='×'}
+  else if(!close.querySelector('canvas'))close.append(thumbnail('Close'))
   panel.innerHTML='<h2 id="heading" tabindex="-1"></h2>'+html
   panel.firstChild.textContent=title
+  const seedPicker=title.startsWith('Plant in plot ')
+  dialog.classList.toggle('garden-ui',title==='Lily garden'||seedPicker||title.endsWith(' lily'))
+  dialog.classList.toggle('seed-picker',seedPicker)
+  dialog.classList.toggle('garden-menu',title==='Lily garden')
+  if(title==='Lily garden')$('#heading').prepend(thumbnail('Garden',24))
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
   panel.firstChild.focus?.({preventScroll:true})

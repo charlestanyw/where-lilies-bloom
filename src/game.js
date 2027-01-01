@@ -429,8 +429,17 @@ function frame(ms){
 function openPanel(title,html=''){
   $('#welcome').hidden=true
   target=null;flush();refreshPage=null
+  const close=$('#close')
+  dialog.append(close)
+  if(title==='Lily garden'){close.replaceChildren();close.textContent='×'}
+  else if(!close.querySelector('canvas'))close.append(thumbnail('Close'))
   panel.innerHTML='<h2 id="heading" tabindex="-1"></h2>'+html
   panel.firstChild.textContent=title
+  const seedPicker=title.startsWith('Plant in plot ')
+  dialog.classList.toggle('garden-ui',title==='Lily garden'||seedPicker||title.endsWith(' lily'))
+  dialog.classList.toggle('seed-picker',seedPicker)
+  dialog.classList.toggle('garden-menu',title==='Lily garden')
+  if(title==='Lily garden')$('#heading').prepend(thumbnail('Garden',24))
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
   panel.firstChild.focus?.({preventScroll:true})

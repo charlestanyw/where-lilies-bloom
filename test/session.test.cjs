@@ -26,6 +26,8 @@ class Element {
   close(){this.open=false;this.onclose?.()}
   querySelector(){return null}
   getContext(){return this}
+  scale(){}
+  clearRect(){}
   fillRect(){}
   fillText(){}
   drawImage(){}
@@ -47,7 +49,7 @@ function session(storage,width,height){
     for(const id of ['#viewTools','#paper','#history','#commit','#brushes','#tabs','#help','#quote','#colours'])elements.delete(id)
   }})
   const env=vm.createContext({
-    document:{querySelector:get,createElement:()=>new Element()},
+    document:{querySelector:get,createElement:()=>new Element(),createTextNode:text=>Object.assign(new Element(),{textContent:text})},
     window:{},location:{origin:'http://localhost'},innerWidth:width,innerHeight:height,
     onkeydown:null,onkeyup:null,onpagehide:null,onblur:null,onresize:null,
     confirm:()=>true,localStorage:{removeItem:k=>storage.delete(k),getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
@@ -129,7 +131,7 @@ test('idle visit persists before movement and pays on return',()=>{
   const {run,click,arrive}=session(db,390,844)
   assert.equal(run('s.coins'),129)
   run("visit('Garden')");arrive()
-  click('Take cuttings · 3')
+  click('✂ Take cuttings · 3')
   click('Wrap Lake bouquet · 24 coins')
   click('Wrap & sell for 24 coins')
   const b=session(db,1280,800)
@@ -154,7 +156,7 @@ test('plot cooldown, partial bunches and the next available recipe are visible',
   click('Plant 3 lilies · one of each')
   assert.ok(run('dialog.open'))
   run('s.garden[0].time-=31000;refreshPage()')
-  click('Take cuttings · 1')
+  click('✂ Take cuttings · 1')
   assert.equal(run('s.flowers[0]'),1)
   assert.equal(run('recipes()[0].title'),'Ruby posy')
   run('garden(0)')
@@ -163,7 +165,7 @@ test('plot cooldown, partial bunches and the next available recipe are visible',
   click('Crimson · 4 seeds')
   run('s.garden.forEach(p=>{if(p)p.time-=31000});refreshPage()')
   assert.match(run('cuttingLabel(0)'),/^(30:00|29:59)$/)
-  click('Take cuttings · 2')
+  click('✂ Take cuttings · 2')
   assert.equal(run('recipes()[0].title'),'Lake bouquet')
   click('Wrap Lake bouquet · 24 coins')
   click('Rose')
